@@ -78,6 +78,18 @@ input,select,textarea{width:100%;padding:9px 10px;background:#15151c;border:1px 
 #stg{height:5px;border-radius:5px;background:#222;margin:-4px 0 6px;overflow:hidden}#stg i{display:block;height:100%;width:0;transition:.3s}
 .edit main{padding-left:max(20px,min(400px,30vw))}@media(max-width:800px){.edit main{padding-left:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#nav{position:relative;z-index:3;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 12px}
+#nav a{color:var(--mu);text-decoration:none;font-size:13px;padding:7px 16px;border-radius:30px;border:1px solid transparent;transition:.3s}#nav a:hover{color:#fff}#nav a.on{color:#fff;border-color:var(--ac);box-shadow:0 0 18px -6px var(--ac)}
+.edit #nav{padding-left:max(12px,min(400px,30vw))}
+.srv{margin:40px auto 0;max-width:460px;padding:18px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card);backdrop-filter:blur(var(--bl));font-size:13px}.srv.big{max-width:700px;margin-top:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f55;margin-right:8px}.dot.on{background:#3f8;box-shadow:0 0 10px #3f8}
+.pbar{height:6px;border-radius:6px;background:#222;margin:12px 0 6px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .6s}.pc{font:12px Orbitron;color:var(--mu)}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;justify-content:center}.pl span{padding:3px 10px;border:1px solid var(--line);border-radius:20px;font-size:12px}
+.news{display:grid;gap:20px;max-width:760px;margin:0 auto;text-align:left}.nw{overflow:hidden;padding:0!important}.nw img{width:100%;max-height:300px;object-fit:cover;display:block}.nw .dt,.nw h2,.nw p{margin:0;padding:14px 22px 0}.nw p{padding-bottom:22px;color:#cbd0dc;white-space:pre-wrap;line-height:1.7}.nw .dt{color:var(--ac);font-size:12px;letter-spacing:.2em}.nw h2{font-family:var(--hf),Kanit;font-size:20px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.gal figure{margin:0;border-radius:var(--rad);overflow:hidden;border:1px solid var(--line);cursor:zoom-in;transition:.3s}.gal figure:hover{border-color:var(--ac);box-shadow:0 0 30px -8px var(--ac)}.gal img{width:100%;height:180px;object-fit:cover;display:block}.gal figcaption{padding:8px;font-size:12px;color:var(--mu)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:95;display:none;place-items:center;cursor:zoom-out}#lb.on{display:grid}#lb img{max-width:92vw;max-height:88vh;border-radius:10px}
+.rl{max-width:760px;margin:0 auto;text-align:left;padding-left:26px}.rl li{margin:0 0 18px;padding:14px 18px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card)}.rl b{font-family:var(--hf),Kanit}.rl p{margin:6px 0 0;color:#cbd0dc;white-space:pre-wrap}
+.form{max-width:520px;margin:0 auto;text-align:left}.form label{font-size:12px;color:var(--mu)}.form .hp{position:absolute;left:-9999px;opacity:0}.form .btn{width:100%;margin-top:6px}#am{color:#ff9b9b;font-size:12px;min-height:18px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -85,7 +97,9 @@ input,select,textarea{width:100%;padding:9px 10px;background:#15151c;border:1px 
 <div id="bg"></div><canvas id="fx"></canvas><div id="glow"></div>
 <div id="loader"><h1 id="ldT"></h1><small id="ldS"></small><div class="bar"><i id="ldB"></i></div><span id="pct">0%</span><button id="enter">ENTER</button></div>
 <div id="tick"><span id="tk"></span></div>
+<nav id="nav"></nav>
 <main><div id="app"></div></main>
+<div id="lb"><img alt=""></div>
 <footer id="ft"></footer>
 <div id="soc"></div>
 <div id="sp"></div><iframe id="yt" allow="autoplay" title="yt"></iframe>
@@ -97,14 +111,14 @@ input,select,textarea{width:100%;padding:9px 10px;background:#15151c;border:1px 
 <div class="pn" id="pn"></div>
 <script>
 const KEY='wf_cfg_v2',$=s=>document.querySelector(s),enc=new TextEncoder();
-const DEF={hg:false,title:'WINTERFELL GODMYHXND',sub:'NEVERBROKE IN WINTERFELL',mid:'POWER BY GODMYHXND',ld:'WINTERFELL',ldS:'GODMYHXND NEVERBROKE',tick:'ยินดีต้อนรับสู่ WINTERFELL GODMYHXND • NEVERBROKE • JOIN OUR DISCORD',
+const DEF={hg:false,nav:true,newsOn:true,galOn:true,rulesOn:true,applyOn:true,srvOn:true,cnt:true,srv:'',applyQ:'ทำไมถึงอยากเข้าร่วม WINTERFELL?',news:[{t:'ยินดีต้อนรับ',d:'2026-12-12',img:'',x:'เว็บไซต์ใหม่ของเราเปิดแล้ว'}],gallery:[],rules:[{t:'เคารพซึ่งกันและกัน',x:'ห้ามหยาบคายหรือดูถูกสมาชิกและผู้เล่นอื่น'}],title:'WINTERFELL GODMYHXND',sub:'NEVERBROKE IN WINTERFELL',mid:'POWER BY GODMYHXND',ld:'WINTERFELL',ldS:'GODMYHXND NEVERBROKE',tick:'ยินดีต้อนรับสู่ WINTERFELL GODMYHXND • NEVERBROKE • JOIN OUR DISCORD',
 bg:'',bgo:30,bgb:0,accent:'#4da3ff',ac2:'#a56bff',font:'Cinzel',rad:16,bl:10,bgc:'#000000',
 fxT:'snow',fxN:70,fxS:1,glow:true,glitch:true,tilt:true,typing:true,tickOn:true,stats:true,per:6,
 tracks:[{n:'Ariana Grande - bye',u:''}],fb:'https://www.facebook.com/profile.php?id=61571770321692',dc:'https://discord.gg/wu6EcBwJEF',
 foot:'DESIGNED BY AEGONX • POWERED BY KISSX<br>© 2026 ALL RIGHTS RESERVED.',
 cats:[{id:'founder',n:'FOUNDER WINTERFELL GODMYHXND',g:0},{id:'leader',n:'LEADER WINTERFELL GODMYHXND',g:0},{id:'member',n:'MEMBER WINTERFELL GODMYHXND',g:0},{id:'mgh',n:'MEMBER GODMYHXND',g:0},{id:'one',n:'ONESIXEIGHT',g:1},{id:'never',n:'NEVERBROKE',g:1}],
 mem:{founder:[{n:'FOUNDER 1',r:'FOUNDER',i:'',f:'',d:''}],leader:[{n:'LEADER 1',r:'LEADER',i:'',f:'',d:''}],member:[{n:'PHAYU WINTERFELL',r:'MEMBER',i:'',f:'',d:''},{n:'AXX WINTERFELL',r:'MEMBER',i:'',f:'',d:''},{n:'GUN WINTERFELL',r:'MEMBER',i:'',f:'',d:''}],mgh:[{n:'Highblue Godmyhxnd',r:'',i:'',f:'',d:''},{n:'Pizzx Godmyhxnd',r:'',i:'',f:'',d:''},{n:'Wesly Godmyhxnd',r:'',i:'',f:'',d:''}],one:[],never:[]}};
-let C=clone(DEF),S={idle:10},tk=sessionStorage.getItem('wf_tk')||'',st,edit=false,page=1,tab='gen',tI=0,lastAct=0;
+let C=clone(DEF),S={idle:10},VIS=0,stT,tk=sessionStorage.getItem('wf_tk')||'',st,edit=false,page=1,tab='gen',tI=0,lastAct=0;
 function clone(o){return JSON.parse(JSON.stringify(o))}
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}').s||{})}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({s:S}))}catch(e){}if(edit&&tk){clearTimeout(st);$('#badge').textContent='EDITING MODE • กำลังบันทึก...';st=setTimeout(push,700)}}
@@ -123,7 +137,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='
 $('#cLogin').onclick=()=>$('#mLogin').classList.remove('on');$('#cOut').onclick=()=>$('#mOut').classList.remove('on');$('#goOut').onclick=closeEd;
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#goLogin').click()};
 /* theme */
-function theme(){document.body.classList.toggle('hg',!!C.hg);const r=document.documentElement.style;r.setProperty('--ac',C.accent);r.setProperty('--ac2',C.ac2);r.setProperty('--rad',C.rad+'px');r.setProperty('--bl',C.bl+'px');r.setProperty('--bgo',C.bgo/100);r.setProperty('--bgb',C.bgb+'px');r.setProperty('--hf',C.font);r.setProperty('--bg',C.bgc);
+function theme(){const cu=location.hash.slice(1);$('#nav').innerHTML=C.nav?[['','หน้าแรก',1],['news','ข่าวสาร','newsOn'],['gallery','แกลเลอรี่','galOn'],['rules','กฎ','rulesOn'],['apply','สมัครเข้าร่วม','applyOn'],['status','สถานะเซิร์ฟเวอร์','srvOn']].filter(x=>x[2]===1||C[x[2]]).map(x=>`<a href="#${x[0]}" class="${cu===x[0]||(x[0]===''&&cu.startsWith('cat-'))?'on':''}">${x[1]}</a>`).join(''):'';document.body.classList.toggle('hg',!!C.hg);const r=document.documentElement.style;r.setProperty('--ac',C.accent);r.setProperty('--ac2',C.ac2);r.setProperty('--rad',C.rad+'px');r.setProperty('--bl',C.bl+'px');r.setProperty('--bgo',C.bgo/100);r.setProperty('--bgb',C.bgb+'px');r.setProperty('--hf',C.font);r.setProperty('--bg',C.bgc);
  $('#bg').style.backgroundImage=safe(C.bg)?`url("${safe(C.bg)}")`:'radial-gradient(ellipse at 50% 20%,#1b2636,#000 70%)';
  $('#ldT').textContent=C.ld;$('#ldS').textContent=C.ldS;$('#ft').innerHTML=C.foot;document.title=C.title;
  $('#tick').style.display=C.tickOn?'block':'none';$('#tk').textContent=C.tick;
@@ -131,11 +145,12 @@ function theme(){document.body.classList.toggle('hg',!!C.hg);const r=document.do
  $('#trk').textContent=(C.tracks[tI]||{}).n||'ไม่มีเพลง'}
 /* render */
 function ph(i){return safe(i)?`background-image:url("${esc(safe(i))}")`:'background-image:radial-gradient(circle,#2a2f3a,#000)'}
-function render(){theme();const m=location.hash.match(/^#cat-(.+)$/),app=$('#app');
- if(!m){const b=g=>C.cats.filter(c=>c.g==g).map(c=>`<a class="btn" href="#cat-${esc(c.id)}">${esc(c.n)}</a>`).join('');
+function render(){theme();const m=location.hash.match(/^#cat-(.+)$/),app=$('#app'),pg=location.hash.slice(1);clearInterval(stT);
+ if(PG[pg]&&C[PG[pg].f]){app.innerHTML=PG[pg].h();if(PG[pg].a)PG[pg].a()}
+ else if(!m){const b=g=>C.cats.filter(c=>c.g==g).map(c=>`<a class="btn" href="#cat-${esc(c.id)}">${esc(c.n)}</a>`).join('');
   const tot=Object.values(C.mem).reduce((a,l)=>a+l.length,0);
-  app.innerHTML=`<header class="${C.glitch?'gl':''}"><h1 data-t="${esc(C.title)}" data-e="title" id="ttl">${esc(C.title)}</h1><p id="sub"></p></header>${C.stats?`<div class="stats"><div><b data-n="${tot}">0</b>MEMBERS</div><div><b data-n="${C.cats.length}">0</b>GROUPS</div></div>`:''}<div class="grid">${b(0)}</div><div class="lbl" data-e="mid">${esc(C.mid)}</div><div class="grid">${b(1)}</div>`;
-  typeSub();count()}
+  app.innerHTML=`<header class="${C.glitch?'gl':''}"><h1 data-t="${esc(C.title)}" data-e="title" id="ttl">${esc(C.title)}</h1><p id="sub"></p></header>${C.stats?`<div class="stats"><div><b data-n="${tot}">0</b>MEMBERS</div><div><b data-n="${C.cats.length}">0</b>GROUPS</div>${C.cnt&&VIS?`<div><b data-n="${VIS}">0</b>VISITS</div>`:''}</div>`:''}<div class="grid">${b(0)}</div><div class="lbl" data-e="mid">${esc(C.mid)}</div><div class="grid">${b(1)}</div>${C.srvOn&&C.srv?'<div id="hs" class="srv"></div>':''}`;
+  typeSub();count();loadSrv($('#hs'),true)}
  else{const c=C.cats.find(x=>x.id===m[1]);if(!c){location.hash='';return}
   const L=C.mem[c.id]||[],P=Math.max(1,C.per),tp=Math.max(1,Math.ceil(L.length/P));page=Math.min(page,tp);
   app.innerHTML=`<a class="btn home" href="#">⌂</a><header><h1 style="font-size:clamp(20px,4vw,34px);margin:0">${esc(c.n)}</h1><p style="color:var(--mu);letter-spacing:.3em;font-size:12px">${L.length} MEMBERS</p></header><div class="cards">${L.slice((page-1)*P,page*P).map((x,i)=>`<div class="card" style="animation-delay:${i*.08}s"><div class="av" style="${ph(x.i)}"></div>${x.r?`<div class="role">${esc(x.r)}</div>`:''}<div class="nm">${esc(x.n)}</div><div class="lk">${safeL(x.f)?`<a class="fb" href="${esc(x.f)}" target="_blank" rel="noopener">Facebook</a>`:''}${safeL(x.d)?`<a class="dc" href="${esc(x.d)}" target="_blank" rel="noopener">Discord</a>`:''}</div></div>`).join('')||'<p style="color:var(--mu)">ยังไม่มีสมาชิกในหมวดนี้</p>'}</div><div class="pg">${page>1?`<button data-p="${page-1}">‹</button>`:''}${Array.from({length:tp},(_,i)=>`<button data-p="${i+1}" class="${i+1===page?'on':''}">${i+1}</button>`).join('')}${page<tp?`<button data-p="${page+1}">›</button>`:''}</div>`}
@@ -143,7 +158,7 @@ function render(){theme();const m=location.hash.match(/^#cat-(.+)$/),app=$('#app
  if(edit)app.querySelectorAll('[data-e]').forEach(el=>{el.contentEditable=true;el.oninput=()=>{C[el.dataset.e]=el.textContent;save()}})}
 let tt;function typeSub(){const el=$('#sub');if(!el)return;clearInterval(tt);if(!C.typing||edit){el.textContent=C.sub;return}let i=0;tt=setInterval(()=>{el.textContent=C.sub.slice(0,++i);if(i>=C.sub.length)clearInterval(tt)},55)}
 function count(){document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n;let v=0;const t=setInterval(()=>{v+=Math.max(1,n/30);if(v>=n){v=n;clearInterval(t)}e.textContent=Math.round(v)},30)})}
-let tc=0;$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){page=+b.dataset.p;render()}if(e.target.id==='ttl'&&!edit&&++tc>=5){tc=0;$('#gear').click()}});
+let tc=0;$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){page=+b.dataset.p;render()}const lb=e.target.closest('[data-lb]');if(lb){$('#lb img').src=lb.dataset.lb;$('#lb').classList.add('on')}if(e.target.id==='sendA')sendApply();if(e.target.id==='ttl'&&!edit&&++tc>=5){tc=0;$('#gear').click()}});
 addEventListener('hashchange',()=>{page=1;render();scrollTo(0,0);if(edit)panel()});
 addEventListener('mousemove',e=>{if(C.glow){const g=$('#glow');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}});
 /* loader */
@@ -172,6 +187,28 @@ function mk(){fl=Array.from({length:C.fxT==='none'?0:C.fxN},()=>({x:Math.random(
  else if(T==='stars'){cx.fillStyle=`rgba(255,255,255,${.3+Math.abs(Math.sin(f.d+f.a*9))*.7})`;cx.beginPath();cx.arc(f.x,f.y,f.r*.7,0,7);cx.fill()}
  else if(T==='embers'){f.y-=f.s*v;f.x+=Math.sin(f.d)*.8;cx.fillStyle=`rgba(255,${120+f.a*80|0},40,.8)`;cx.shadowBlur=8;cx.shadowColor='#f60';cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();cx.shadowBlur=0;if(f.y<-5){f.y=cv.height+5;f.x=Math.random()*cv.width}}
  else if(T==='fireflies'){f.x+=Math.sin(f.d)*.6*v;f.y+=Math.cos(f.d*.8)*.6*v;cx.fillStyle=C.accent;cx.globalAlpha=.3+Math.abs(Math.sin(f.d))*.7;cx.shadowBlur=14;cx.shadowColor=C.accent;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();cx.globalAlpha=1;cx.shadowBlur=0}});requestAnimationFrame(loop)})();
+/* pages & systems */
+const H=t=>`<header><h1 style="font-size:clamp(22px,4.5vw,38px);margin:0 0 30px">${t}</h1></header>`,EMPTY='<p style="color:var(--mu)">ยังไม่มีเนื้อหา</p>';
+const PG={
+news:{f:'newsOn',h:()=>H('NEWS')+`<div class="news">${C.news.map(n=>`<article class="card nw">${safe(n.img)?`<img src="${esc(safe(n.img))}" alt="" loading="lazy">`:''}<div class="dt">${esc(n.d)}</div><h2>${esc(n.t)}</h2><p>${esc(n.x)}</p></article>`).join('')||EMPTY}</div>`},
+gallery:{f:'galOn',h:()=>H('GALLERY')+`<div class="gal">${C.gallery.filter(g=>safe(g.u)).map(g=>`<figure data-lb="${esc(safe(g.u))}"><img src="${esc(safe(g.u))}" alt="${esc(g.c)}" loading="lazy"><figcaption>${esc(g.c)}</figcaption></figure>`).join('')||EMPTY}</div>`},
+rules:{f:'rulesOn',h:()=>H('RULES')+`<ol class="rl">${C.rules.map(r=>`<li><b>${esc(r.t)}</b><p>${esc(r.x)}</p></li>`).join('')||EMPTY}</ol>`},
+apply:{f:'applyOn',h:()=>H('APPLY')+`<div class="form"><label>ชื่อในเกม</label><input id="an" maxlength="40"><label>Discord</label><input id="ad" maxlength="60" placeholder="ชื่อผู้ใช้ Discord"><label>อายุ</label><input id="aa" maxlength="3" inputmode="numeric"><label>ลิงก์ Facebook (ไม่บังคับ)</label><input id="af2" maxlength="200" placeholder="https://..."><label>${esc(C.applyQ)}</label><textarea id="ar" rows="5" maxlength="1000"></textarea><input class="hp" id="aw" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" id="sendA">ส่งใบสมัคร</button><div id="am"></div></div>`},
+status:{f:'srvOn',h:()=>H('SERVER STATUS')+(C.srv?'<div id="sp2" class="srv big"></div>':'<p style="color:var(--mu)">แอดมินยังไม่ได้ตั้งเซิร์ฟเวอร์</p>'),a:()=>{if(C.srv){loadSrv($('#sp2'));stT=setInterval(()=>loadSrv($('#sp2')),20000)}}}};
+async function loadSrv(el,mini){if(!el||!C.srv)return;if(!el.innerHTML)el.innerHTML='<span style="color:var(--mu)">กำลังตรวจสอบสถานะเซิร์ฟเวอร์...</span>';
+ try{const r=await fetch('/api/status');const j=await r.json();if(!j.online)throw 0;const pc=Math.min(100,j.clients/Math.max(1,j.max)*100);
+  el.innerHTML=`<div><span class="dot on"></span><b>${esc(j.name)}</b></div><div class="pbar"><i style="width:${pc}%"></i></div><div class="pc">${j.clients} / ${j.max} PLAYERS</div>${mini?'<a class="btn" href="#status" style="padding:8px 18px;font-size:12px;margin-top:12px;display:inline-block">ดูผู้เล่นออนไลน์</a>':`<div class="pl">${j.players.map(n=>`<span>${esc(n)}</span>`).join('')||'<em style="color:var(--mu)">ไม่มีผู้เล่นออนไลน์</em>'}</div>`}`}
+ catch(e){el.innerHTML='<span class="dot"></span>OFFLINE หรือเชื่อมต่อไม่ได้'}}
+async function sendApply(){const g=id=>($('#'+id)||{}).value||'',m=$('#am'),b={name:g('an'),discord:g('ad'),age:g('aa'),fb:g('af2'),reason:g('ar'),website:g('aw')};
+ if(b.name.trim().length<2||b.discord.trim().length<2||b.reason.trim().length<10){m.textContent='กรอกชื่อ Discord และเหตุผล (อย่างน้อย 10 ตัวอักษร) ให้ครบ';return}
+ m.textContent='กำลังส่ง...';try{const r=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();
+  if(r.ok)$('#app').innerHTML='<div class="card" style="max-width:520px;margin:40px auto"><h2 class="hf">ส่งใบสมัครแล้ว ✓</h2><p>ทีมงานจะติดต่อกลับทาง Discord</p></div>';else m.textContent=j.error||'ส่งไม่สำเร็จ'}catch(e){m.textContent='ส่งไม่สำเร็จ (ใช้ได้เมื่ออัปบน Netlify เท่านั้น)'}}
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+async function visits(){try{const first=!sessionStorage.getItem('wf_v'),r=await fetch('/api/visit',{method:first?'POST':'GET'});VIS=(await r.json()).n||0;sessionStorage.setItem('wf_v','1')}catch(e){}}
+async function loadApps(){const el=$('#al');if(!el)return;try{const r=await fetch('/api/apps',{headers:{Authorization:'Bearer '+tk}});if(r.status===401){closeEd();return}const j=await r.json();
+ el.innerHTML=j.apps.map(a=>`<div class="itm"><b>${esc(a.name)}</b> <span style="color:var(--ac)">[${esc(a.status)}]</span><div class="hint">${esc(new Date(a.ts).toLocaleString('th-TH'))}</div><div>Discord: ${esc(a.discord)} • อายุ: ${esc(a.age||'-')}</div>${a.fb?`<div style="word-break:break-all">FB: ${esc(a.fb)}</div>`:''}<p style="white-space:pre-wrap">${esc(a.reason)}</p><div class="row"><button class="btn" data-ap="approve:${a.id}">รับ</button><button class="btn" data-ap="reject:${a.id}">ปฏิเสธ</button><button class="btn x" data-ap="delete:${a.id}">ลบ</button></div></div>`).join('')||'ยังไม่มีใบสมัคร'}catch(e){el.textContent='โหลดไม่สำเร็จ'}}
+const LS=(a,title,fs)=>{let h=`<h3>${title}</h3>`;C[a].forEach((x,i)=>{h+=`<div class="itm">${fs.map(f=>f[2]?`<textarea rows="3" data-a="${a}" data-i="${i}" data-f="${f[0]}" placeholder="${f[1]}">${esc(x[f[0]])}</textarea>`:`<input data-a="${a}" data-i="${i}" data-f="${f[0]}" value="${esc(x[f[0]])}" placeholder="${f[1]}">`).join('')}<div class="row"><button class="btn" data-lu="${a}:${i}">⬆</button><button class="btn x" data-ld="${a}:${i}">ลบ</button></div></div>`});return h+`<button class="btn" data-la="${a}">＋ เพิ่ม</button>`};
+const LD=()=>({news:{t:'ข่าวใหม่',d:new Date().toISOString().slice(0,10),img:'',x:''},gallery:{u:'',c:''},rules:{t:'กฎข้อใหม่',x:''}});
 /* admin panel */
 const TH={'Ice':['#4da3ff','#a56bff','#000000'],'Blood':['#ff2d4a','#ff8a2d','#0a0000'],'Toxic':['#39ff88','#00d4ff','#000a05'],'Gold':['#ffc94d','#ff7a3d','#0a0700'],'Violet':['#b36bff','#ff4dcb','#06000d'],'Mono':['#ffffff','#9aa0aa','#000000']};
 const FONTS=['Cinzel','Orbitron','Rajdhani','Bebas Neue','Kanit'];
@@ -179,16 +216,19 @@ const F=(l,k,t='text',h='')=>`<label>${l}</label><input data-k="${k}" type="${t}
 const R=(l,k,a,b)=>`<label>${l}: <b>${C[k]}</b></label><input data-k="${k}" type="range" min="${a}" max="${b}" value="${C[k]}">`;
 const K=(l,k)=>`<div class="row" style="margin:6px 0"><input type="checkbox" data-k="${k}" ${C[k]?'checked':''}><label style="display:inline">${l}</label></div>`;
 const SEL=(l,k,o)=>`<label>${l}</label><select data-k="${k}">${o.map(x=>`<option ${C[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
-function panel(){const cur=(location.hash.match(/^#cat-(.+)$/)||[])[1];let h=`<div class="tabs">${[['gen','ทั่วไป'],['thm','ธีม'],['fxt','เอฟเฟกต์'],['mus','เพลง'],['mem','หมวด/สมาชิก'],['sec','ความปลอดภัย'],['dat','ข้อมูล']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><button class="btn" id="closeEd" style="width:100%">ออกจากโหมดแก้ไข</button>`;
+function panel(){const cur=(location.hash.match(/^#cat-(.+)$/)||[])[1];let h=`<div class="tabs">${[['gen','ทั่วไป'],['thm','ธีม'],['fxt','เอฟเฟกต์'],['mus','เพลง'],['mem','หมวด/สมาชิก'],['cnt','ข่าว/แกลเลอรี่/กฎ'],['sys','ระบบ'],['app','ใบสมัคร'],['sec','ความปลอดภัย'],['dat','ข้อมูล']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><button class="btn" id="closeEd" style="width:100%">ออกจากโหมดแก้ไข</button>`;
  if(tab==='gen')h+=`<h3>ข้อความ (คลิกแก้บนหน้าเว็บได้ด้วย)</h3>${F('ชื่อเว็บ','title')}${F('ข้อความรอง (พิมพ์ทีละตัว)','sub')}${F('หัวข้อกลาง','mid')}${F('ข้อความวิ่งด้านบน','tick')}${F('ข้อความหน้าโหลด','ld')}${F('ข้อความใต้ชื่อหน้าโหลด','ldS')}<label>ข้อความท้ายเว็บ (ข้อความธรรมดา)</label><textarea data-k="foot" rows="3">${esc(C.foot)}</textarea><h3>ลิงก์</h3>${F('Facebook (ปุ่มลอย)','fb')}${F('Discord (ปุ่มลอย)','dc')}${K('แสดงตัวเลขสถิติ','stats')}${K('แสดงแถบข้อความวิ่ง','tickOn')}${R('จำนวนการ์ดต่อหน้า','per',1,24)}`;
  if(tab==='thm')h+=`<h3>ธีมสำเร็จรูป</h3><div class="row">${Object.keys(TH).map(n=>`<button class="btn" data-th="${n}">${n}</button>`).join('')}</div><h3>ปรับเอง</h3><label>สีหลัก</label><input data-k="accent" type="color" value="${C.accent}"><label>สีรอง</label><input data-k="ac2" type="color" value="${C.ac2}"><label>สีพื้นหลัง</label><input data-k="bgc" type="color" value="${C.bgc}">${SEL('ฟอนต์หัวข้อ','font',FONTS)}${R('ความโค้งมุม','rad',0,36)}${R('ความเบลอกระจก','bl',0,30)}<h3>รูปพื้นหลัง</h3>${F('ลิงก์รูป (https://...)','bg','text','ใช้ลิงก์รูปตรงๆ ที่ลงท้าย .jpg .png .webp เช่น Imgur, Discord CDN')}<label>หรืออัปโหลดรูป (ย่อให้อัตโนมัติ)</label><input type="file" accept="image/*" data-up="bg">${R('ความสว่างรูปพื้นหลัง %','bgo',0,100)}${R('ความเบลอรูปพื้นหลัง','bgb',0,20)}`;
  if(tab==='fxt')h+=`${SEL('เอฟเฟกต์พื้นหลัง','fxT',['snow','rain','stars','embers','fireflies','none'])}${R('จำนวน','fxN',0,300)}${R('ความเร็ว','fxS',0.2,4).replace('min="0.2"','min="0.2" step="0.1"')}${K('แสงตามเมาส์','glow')}${K('ชื่อเว็บแบบกลิทช์','glitch')}${K('การ์ดเอียงตามเมาส์','tilt')}${K('ข้อความรองพิมพ์ทีละตัว','typing')}`;
  if(tab==='mus'){h+=`<h3>เพลย์ลิสต์</h3><div class="hint">วางลิงก์ YouTube, Spotify (เพลง/อัลบั้ม/เพลย์ลิสต์) หรือไฟล์ .mp3 ได้เลย Spotify ต้องกดเล่นเองในกล่องเพลเยอร์</div>`;C.tracks.forEach((t,i)=>h+=`<div class="itm"><input data-t="${i}" data-f="n" value="${esc(t.n)}" placeholder="ชื่อเพลง"><input data-t="${i}" data-f="u" value="${esc(t.u)}" placeholder="https://youtu.be/... หรือ open.spotify.com/..."><div class="row"><button class="btn" data-tp="${i}">▶ ทดลอง</button><button class="btn x" data-dt="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addT">＋ เพิ่มเพลง</button>`}
  if(tab==='mem'){h+=`<h3>หมวดหมู่</h3>`;C.cats.forEach((c,i)=>h+=`<div class="itm"><input data-c="${i}" data-f="n" value="${esc(c.n)}"><div class="row"><select data-c="${i}" data-f="g" style="width:auto"><option value="0" ${c.g==0?'selected':''}>แถวบน</option><option value="1" ${c.g==1?'selected':''}>แถวล่าง</option></select><button class="btn" data-mv="${i}">⬆</button><button class="btn" data-go="${esc(c.id)}">แก้สมาชิก</button><button class="btn x" data-dc="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addC">＋ เพิ่มหมวด</button>`;
   if(cur&&C.mem[cur]){h+=`<h3>สมาชิกในหมวดที่เปิดอยู่</h3>`;C.mem[cur].forEach((m,i)=>h+=`<div class="itm"><input data-m="${i}" data-f="n" value="${esc(m.n)}" placeholder="ชื่อ"><input data-m="${i}" data-f="r" value="${esc(m.r)}" placeholder="ตำแหน่ง/ป้าย เช่น FOUNDER"><input data-m="${i}" data-f="i" value="${esc(m.i)}" placeholder="ลิงก์รูปโปรไฟล์ https://..."><input type="file" accept="image/*" data-up="m${i}"><input data-m="${i}" data-f="f" value="${esc(m.f)}" placeholder="ลิงก์ Facebook"><input data-m="${i}" data-f="d" value="${esc(m.d)}" placeholder="ลิงก์ Discord"><div class="row"><button class="btn" data-ml="${i}">⬆</button><button class="btn x" data-dm="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addM">＋ เพิ่มสมาชิก</button>`}else h+=`<div class="hint" style="margin-top:8px">กด “แก้สมาชิก” ที่หมวดไหนก็ได้ เพื่อจัดการสมาชิกในหมวดนั้น</div>`}
+ if(tab==='cnt')h+=LS('news','ข่าวสาร',[['t','หัวข้อ'],['d','วันที่'],['img','ลิงก์รูป (https://...)'],['x','เนื้อหา',1]])+LS('gallery','แกลเลอรี่',[['u','ลิงก์รูป (https://...)'],['c','คำบรรยาย']])+LS('rules','กฎ',[['t','หัวข้อกฎ'],['x','รายละเอียด',1]]);
+ if(tab==='sys')h+=`<h3>สถานะเซิร์ฟเวอร์ FiveM</h3>${F('รหัส Cfx หรือ IP:พอร์ต','srv','text','รหัส Cfx คือ 6 ตัวท้ายลิงก์ cfx.re/join/xxxxxx เช่น abc123 หรือใช้ 1.2.3.4:30120')}<h3>เปิด/ปิดระบบ</h3>${K('แถบเมนูด้านบน','nav')}${K('หน้าข่าวสาร','newsOn')}${K('หน้าแกลเลอรี่','galOn')}${K('หน้ากฎ','rulesOn')}${K('หน้าสมัครเข้าร่วม','applyOn')}${K('หน้าสถานะเซิร์ฟเวอร์','srvOn')}${K('ตัวนับผู้เข้าชม','cnt')}<h3>ฟอร์มสมัคร</h3>${F('คำถามหลัก','applyQ')}<div class="hint">แจ้งเตือน Discord: ใส่ Webhook URL ที่ไฟล์ netlify/functions/api.mjs (ตัวแปร DISCORD_WEBHOOK)</div>`;
+ if(tab==='app')h+=`<h3>ใบสมัครเข้าร่วม</h3><button class="btn" id="ldA">รีเฟรช</button><div id="al" style="margin-top:8px">กำลังโหลด...</div>`;
  if(tab==='sec')h+=`<h3>รหัสผ่านและความปลอดภัย</h3><div class="hint">รหัสผ่านตรวจที่เซิร์ฟเวอร์ ไม่อยู่ในโค้ดหน้าเว็บ ใส่ผิด 5 ครั้งจะถูกล็อก และเวลารอเพิ่มขึ้นเรื่อยๆ</div><div class="warn">เปลี่ยนรหัสโดยแก้บรรทัด ADMIN_PASSWORD ในไฟล์ netlify/functions/api.mjs บน GitHub แล้ว commit (Netlify จะอัปเดตเอง)</div><label>ออกจากระบบอัตโนมัติเมื่อไม่ขยับ (นาที, 0 = ปิด)</label><input type="number" data-s="idle" min="0" max="120" value="${S.idle}">${K('ซ่อนปุ่มเฟือง (ทุกคน)','hg')}<div class="hint">เปิดแอดมินได้ด้วย Ctrl+Shift+A หรือคลิกชื่อเว็บหน้าแรก 5 ครั้ง</div>`;
  if(tab==='dat')h+=`<h3>สำรอง / นำเข้า</h3><div class="row"><button class="btn" id="ex">Export</button><button class="btn x" id="rs">รีเซ็ตเนื้อหา</button></div><textarea id="im" rows="5" placeholder="Export แล้วคัดลอกไว้ หรือวาง JSON ที่นี่เพื่อนำเข้า"></textarea><button class="btn" id="imb">Import</button><div class="hint">ไฟล์ Export ไม่รวมรหัสผ่าน</div>`;
- pn.innerHTML=h}
+ pn.innerHTML=h;if(tab==='app')loadApps()}
 const pn=$('#pn');
 function strength(p){let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^\w]/.test(p))s++;return s}
 function shrink(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*m;c.height=im.height*m;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
@@ -197,13 +237,20 @@ pn.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.k){C[d.k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;if(['fxT','fxN'].includes(d.k))mk();if(t.type==='range')t.previousElementSibling.querySelector('b').textContent=t.value}
  else if(d.s){S[d.s]=t.type==='checkbox'?t.checked:+t.value;if(d.s==='hg')document.body.classList.toggle('hg',S.hg)}
  else if(d.t!=null)C.tracks[d.t][d.f]=t.value;
+ else if(d.a!=null)C[d.a][d.i][d.f]=t.value;
  else if(d.c!=null)C.cats[d.c][d.f]=d.f==='g'?+t.value:t.value;
  else if(d.m!=null)C.mem[location.hash.slice(5)][d.m][d.f]=t.value;
  save();if(d.t==null)render()});
 pn.addEventListener('change',e=>{const t=e.target,u=t.dataset.up;if(u&&t.files[0])shrink(t.files[0],url=>{if(u==='bg')C.bg=url;else C.mem[location.hash.slice(5)][+u.slice(1)].i=url;save();render();panel()});
  if(t.dataset.k==='fxT'||t.dataset.k==='font'){panel()}});
 pn.addEventListener('click',async e=>{const t=e.target,d=t.dataset,cur=location.hash.slice(5);
- if(d.tab){tab=d.tab;panel()}if(t.id==='closeEd')$('#mOut').classList.add('on');
+ if(d.tab){tab=d.tab;panel()}
+ const auth={'Content-Type':'application/json',Authorization:'Bearer '+tk};
+ if(d.la){C[d.la].push(LD()[d.la]);save();render();panel()}
+ if(d.ld){const[a,i]=d.ld.split(':');C[a].splice(+i,1);save();render();panel()}
+ if(d.lu){const[a,i]=d.lu.split(':'),k=+i;if(k>0){[C[a][k-1],C[a][k]]=[C[a][k],C[a][k-1]];save();render();panel()}}
+ if(t.id==='ldA')loadApps();
+ if(d.ap){const x=d.ap.indexOf(':');if(d.ap.startsWith('delete')&&!confirm('ลบใบสมัครนี้ถาวร?'))return;await fetch('/api/apps',{method:'POST',headers:auth,body:JSON.stringify({action:d.ap.slice(0,x),id:d.ap.slice(x+1)})});loadApps()}if(t.id==='closeEd')$('#mOut').classList.add('on');
  if(d.th){[C.accent,C.ac2,C.bgc]=TH[d.th];save();render();panel()}
  if(d.go){location.hash='cat-'+d.go}
  if(d.mv!=null&&d.mv>0){const a=C.cats;[a[d.mv-1],a[d.mv]]=[a[d.mv],a[d.mv-1]];save();render();panel()}
@@ -218,7 +265,7 @@ pn.addEventListener('click',async e=>{const t=e.target,d=t.dataset,cur=location.
  if(t.id==='ex')$('#im').value=JSON.stringify(C);
  if(t.id==='imb'){try{C=Object.assign(clone(DEF),JSON.parse($('#im').value));save();mk();loadT();render();panel()}catch(x){alert('JSON ไม่ถูกต้อง')}}
  if(t.id==='rs'&&confirm('รีเซ็ตเนื้อหาทั้งหมดกลับค่าเริ่มต้น? (รหัสผ่านไม่ถูกลบ)')){C=clone(DEF);save();mk();loadT();render();panel()}});
-(async()=>{try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok)C=Object.assign(clone(DEF),await r.json())}catch(e){}mk();loadT(false);render()})();
+(async()=>{try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok)C=Object.assign(clone(DEF),await r.json())}catch(e){}await visits();mk();loadT(false);render()})();
 </script>
 </body>
 </html>
