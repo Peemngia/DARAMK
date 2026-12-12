@@ -1,11 +1,17 @@
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 
+// ===== ตั้งรหัสแอดมินตรงนี้ (แก้ข้อความในเครื่องหมายคำพูด แล้ว commit ขึ้น GitHub) =====
+const ADMIN_PASSWORD = "Dev_123456";
+// =====================================================================================
+const PASS = ADMIN_PASSWORD;
+const READY = PASS && PASS !== "เปลี่ยนรหัสตรงนี้";
+
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const sha = (x) => crypto.createHash("sha256").update(x).digest();
-const sign = (e) => `${e}.${crypto.createHmac("sha256", process.env.ADMIN_PASSWORD || "").update(String(e)).digest("hex")}`;
+const sign = (e) => `${e}.${crypto.createHmac("sha256", PASS).update(String(e)).digest("hex")}`;
 const valid = (t) => {
-  if (!t || !process.env.ADMIN_PASSWORD) return false;
+  if (!t || !READY) return false;
   const [e, s] = t.split(".");
   if (!(+e > Date.now())) return false;
   const x = sign(e).split(".")[1];
@@ -30,13 +36,13 @@ export default async (req) => {
   }
 
   if (pathname === "/api/login" && req.method === "POST") {
-    if (!process.env.ADMIN_PASSWORD) return J({ error: "ยังไม่ได้ตั้ง ADMIN_PASSWORD ใน Netlify" }, 500);
+    if (!READY) return J({ error: "ยังไม่ได้ตั้งรหัส: แก้ ADMIN_PASSWORD ในไฟล์ netlify/functions/api.mjs" }, 500);
     const ip = req.headers.get("x-nf-client-connection-ip") || "x";
     const key = "lock-" + ip.replace(/[^\w]/g, "_");
     const L = (await store.get(key, { type: "json" })) || { n: 0, u: 0 };
     if (L.u > Date.now()) return J({ error: "ล็อกชั่วคราว", wait: Math.ceil((L.u - Date.now()) / 1000) }, 429);
     const { password = "" } = await req.json().catch(() => ({}));
-    if (crypto.timingSafeEqual(sha(String(password)), sha(process.env.ADMIN_PASSWORD))) {
+    if (crypto.timingSafeEqual(sha(String(password)), sha(PASS))) {
       await store.delete(key);
       return J({ token: sign(Date.now() + 8 * 3600e3) });
     }
