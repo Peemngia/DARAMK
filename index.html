@@ -97,33 +97,25 @@ input,select,textarea{width:100%;padding:9px 10px;background:#15151c;border:1px 
 <div class="pn" id="pn"></div>
 <script>
 const KEY='wf_cfg_v2',$=s=>document.querySelector(s),enc=new TextEncoder();
-const DEF={title:'WINTERFELL GODMYHXND',sub:'NEVERBROKE IN WINTERFELL',mid:'POWER BY GODMYHXND',ld:'WINTERFELL',ldS:'GODMYHXND NEVERBROKE',tick:'ยินดีต้อนรับสู่ WINTERFELL GODMYHXND • NEVERBROKE • JOIN OUR DISCORD',
+const DEF={hg:false,title:'WINTERFELL GODMYHXND',sub:'NEVERBROKE IN WINTERFELL',mid:'POWER BY GODMYHXND',ld:'WINTERFELL',ldS:'GODMYHXND NEVERBROKE',tick:'ยินดีต้อนรับสู่ WINTERFELL GODMYHXND • NEVERBROKE • JOIN OUR DISCORD',
 bg:'',bgo:30,bgb:0,accent:'#4da3ff',ac2:'#a56bff',font:'Cinzel',rad:16,bl:10,bgc:'#000000',
 fxT:'snow',fxN:70,fxS:1,glow:true,glitch:true,tilt:true,typing:true,tickOn:true,stats:true,per:6,
 tracks:[{n:'Ariana Grande - bye',u:''}],fb:'https://www.facebook.com/profile.php?id=61571770321692',dc:'https://discord.gg/wu6EcBwJEF',
 foot:'DESIGNED BY AEGONX • POWERED BY KISSX<br>© 2026 ALL RIGHTS RESERVED.',
 cats:[{id:'founder',n:'FOUNDER WINTERFELL GODMYHXND',g:0},{id:'leader',n:'LEADER WINTERFELL GODMYHXND',g:0},{id:'member',n:'MEMBER WINTERFELL GODMYHXND',g:0},{id:'mgh',n:'MEMBER GODMYHXND',g:0},{id:'one',n:'ONESIXEIGHT',g:1},{id:'never',n:'NEVERBROKE',g:1}],
 mem:{founder:[{n:'FOUNDER 1',r:'FOUNDER',i:'',f:'',d:''}],leader:[{n:'LEADER 1',r:'LEADER',i:'',f:'',d:''}],member:[{n:'PHAYU WINTERFELL',r:'MEMBER',i:'',f:'',d:''},{n:'AXX WINTERFELL',r:'MEMBER',i:'',f:'',d:''},{n:'GUN WINTERFELL',r:'MEMBER',i:'',f:'',d:''}],mgh:[{n:'Highblue Godmyhxnd',r:'',i:'',f:'',d:''},{n:'Pizzx Godmyhxnd',r:'',i:'',f:'',d:''},{n:'Wesly Godmyhxnd',r:'',i:'',f:'',d:''}],one:[],never:[]}};
-let C=clone(DEF),S=null,edit=false,page=1,tab='gen',tI=0,lastAct=0;
+let C=clone(DEF),S={idle:10},tk=sessionStorage.getItem('wf_tk')||'',st,edit=false,page=1,tab='gen',tI=0,lastAct=0;
 function clone(o){return JSON.parse(JSON.stringify(o))}
-try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');C=Object.assign(clone(DEF),j.c||{});S=j.s||null}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({c:C,s:S}))}catch(e){}}
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}').s||{})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({s:S}))}catch(e){}if(edit&&tk){clearTimeout(st);$('#badge').textContent='EDITING MODE • กำลังบันทึก...';st=setTimeout(push,700)}}
+async function push(){try{const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify(C)});if(r.status===401){closeEd();alert('เซสชันหมดอายุ กรุณาล็อกอินใหม่');return}$('#badge').textContent=r.ok?'EDITING MODE • บันทึกแล้ว ✓ ทุกคนเห็นทันที':'EDITING MODE • บันทึกไม่สำเร็จ'}catch(e){$('#badge').textContent='EDITING MODE • บันทึกไม่สำเร็จ'}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^(https?:\/\/|data:image\/)/i.test(u||'')?u:'';
 const safeL=u=>/^https?:\/\//i.test(u||'')?u:'';
-/* security: PBKDF2 hash + lockout + idle logout */
-const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
-async function hash(p,salt){const k=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000,hash:'SHA-256'},k,256))}
-async function setPass(p,isDef){const s=b64(crypto.getRandomValues(new Uint8Array(16)));S=Object.assign(S||{},{salt:s,h:await hash(p,s),def:!!isDef});S.idle=S.idle??10;S.max=S.max??5;S.hg=S.hg??false;save()}
-async function initSec(){if(!S||!S.h)await setPass('admin1234',true);document.body.classList.toggle('hg',!!S.hg)}
-function lock(){try{return JSON.parse(localStorage.getItem('wf_lock')||'{"n":0,"u":0}')}catch(e){return{n:0,u:0}}}
-$('#goLogin').onclick=async()=>{await initSec();const L=lock(),now=Date.now();
- if(L.u>now){$('#err').textContent='ล็อกชั่วคราว รออีก '+Math.ceil((L.u-now)/1000)+' วินาที';return}
- if(await hash($('#pw').value,S.salt)===S.h){localStorage.setItem('wf_lock','{"n":0,"u":0}');openEd()}
- else{L.n++;if(L.n>=S.max){L.u=now+Math.min(3600,30*2**(L.n-S.max))*1000}localStorage.setItem('wf_lock',JSON.stringify(L));$('#err').textContent='รหัสผ่านไม่ถูกต้อง ('+L.n+'/'+S.max+')'}
- $('#pw').value=''};
+/* security: server-side login (Netlify Function) */
+$('#goLogin').onclick=async()=>{try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#pw').value})});const j=await r.json();if(r.ok){tk=j.token;sessionStorage.setItem('wf_tk',tk);openEd()}else $('#err').textContent=j.error+(j.wait?' รออีก '+j.wait+' วินาที':'')+(j.left!=null?' (เหลือ '+j.left+' ครั้ง)':'')}catch(e){$('#err').textContent='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (ใช้ได้เมื่ออัปบน Netlify เท่านั้น)'}$('#pw').value=''};
 function openEd(){edit=true;document.body.classList.add('edit');$('#mLogin').classList.remove('on');$('#err').textContent='';lastAct=Date.now();panel();render()}
-function closeEd(){edit=false;document.body.classList.remove('edit');$('#mOut').classList.remove('on');render()}
+function closeEd(){edit=false;tk='';sessionStorage.removeItem('wf_tk');document.body.classList.remove('edit');$('#mOut').classList.remove('on');render()}
 setInterval(()=>{if(edit&&S&&S.idle&&Date.now()-lastAct>S.idle*60000){closeEd()}},5000);
 ['click','keydown','input'].forEach(e=>addEventListener(e,()=>lastAct=Date.now()));
 $('#gear').onclick=()=>edit?$('#mOut').classList.add('on'):($('#mLogin').classList.add('on'),$('#pw').focus());
@@ -131,7 +123,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='
 $('#cLogin').onclick=()=>$('#mLogin').classList.remove('on');$('#cOut').onclick=()=>$('#mOut').classList.remove('on');$('#goOut').onclick=closeEd;
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#goLogin').click()};
 /* theme */
-function theme(){const r=document.documentElement.style;r.setProperty('--ac',C.accent);r.setProperty('--ac2',C.ac2);r.setProperty('--rad',C.rad+'px');r.setProperty('--bl',C.bl+'px');r.setProperty('--bgo',C.bgo/100);r.setProperty('--bgb',C.bgb+'px');r.setProperty('--hf',C.font);r.setProperty('--bg',C.bgc);
+function theme(){document.body.classList.toggle('hg',!!C.hg);const r=document.documentElement.style;r.setProperty('--ac',C.accent);r.setProperty('--ac2',C.ac2);r.setProperty('--rad',C.rad+'px');r.setProperty('--bl',C.bl+'px');r.setProperty('--bgo',C.bgo/100);r.setProperty('--bgb',C.bgb+'px');r.setProperty('--hf',C.font);r.setProperty('--bg',C.bgc);
  $('#bg').style.backgroundImage=safe(C.bg)?`url("${safe(C.bg)}")`:'radial-gradient(ellipse at 50% 20%,#1b2636,#000 70%)';
  $('#ldT').textContent=C.ld;$('#ldS').textContent=C.ldS;$('#ft').innerHTML=C.foot;document.title=C.title;
  $('#tick').style.display=C.tickOn?'block':'none';$('#tk').textContent=C.tick;
@@ -188,14 +180,13 @@ const R=(l,k,a,b)=>`<label>${l}: <b>${C[k]}</b></label><input data-k="${k}" type
 const K=(l,k)=>`<div class="row" style="margin:6px 0"><input type="checkbox" data-k="${k}" ${C[k]?'checked':''}><label style="display:inline">${l}</label></div>`;
 const SEL=(l,k,o)=>`<label>${l}</label><select data-k="${k}">${o.map(x=>`<option ${C[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
 function panel(){const cur=(location.hash.match(/^#cat-(.+)$/)||[])[1];let h=`<div class="tabs">${[['gen','ทั่วไป'],['thm','ธีม'],['fxt','เอฟเฟกต์'],['mus','เพลง'],['mem','หมวด/สมาชิก'],['sec','ความปลอดภัย'],['dat','ข้อมูล']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><button class="btn" id="closeEd" style="width:100%">ออกจากโหมดแก้ไข</button>`;
- if(S&&S.def)h+=`<div class="warn" style="margin-top:8px">⚠ ยังใช้รหัสเริ่มต้นอยู่ ไปแท็บ “ความปลอดภัย” เพื่อเปลี่ยนทันที</div>`;
  if(tab==='gen')h+=`<h3>ข้อความ (คลิกแก้บนหน้าเว็บได้ด้วย)</h3>${F('ชื่อเว็บ','title')}${F('ข้อความรอง (พิมพ์ทีละตัว)','sub')}${F('หัวข้อกลาง','mid')}${F('ข้อความวิ่งด้านบน','tick')}${F('ข้อความหน้าโหลด','ld')}${F('ข้อความใต้ชื่อหน้าโหลด','ldS')}<label>ข้อความท้ายเว็บ (ข้อความธรรมดา)</label><textarea data-k="foot" rows="3">${esc(C.foot)}</textarea><h3>ลิงก์</h3>${F('Facebook (ปุ่มลอย)','fb')}${F('Discord (ปุ่มลอย)','dc')}${K('แสดงตัวเลขสถิติ','stats')}${K('แสดงแถบข้อความวิ่ง','tickOn')}${R('จำนวนการ์ดต่อหน้า','per',1,24)}`;
  if(tab==='thm')h+=`<h3>ธีมสำเร็จรูป</h3><div class="row">${Object.keys(TH).map(n=>`<button class="btn" data-th="${n}">${n}</button>`).join('')}</div><h3>ปรับเอง</h3><label>สีหลัก</label><input data-k="accent" type="color" value="${C.accent}"><label>สีรอง</label><input data-k="ac2" type="color" value="${C.ac2}"><label>สีพื้นหลัง</label><input data-k="bgc" type="color" value="${C.bgc}">${SEL('ฟอนต์หัวข้อ','font',FONTS)}${R('ความโค้งมุม','rad',0,36)}${R('ความเบลอกระจก','bl',0,30)}<h3>รูปพื้นหลัง</h3>${F('ลิงก์รูป (https://...)','bg','text','ใช้ลิงก์รูปตรงๆ ที่ลงท้าย .jpg .png .webp เช่น Imgur, Discord CDN')}<label>หรืออัปโหลดรูป (ย่อให้อัตโนมัติ)</label><input type="file" accept="image/*" data-up="bg">${R('ความสว่างรูปพื้นหลัง %','bgo',0,100)}${R('ความเบลอรูปพื้นหลัง','bgb',0,20)}`;
  if(tab==='fxt')h+=`${SEL('เอฟเฟกต์พื้นหลัง','fxT',['snow','rain','stars','embers','fireflies','none'])}${R('จำนวน','fxN',0,300)}${R('ความเร็ว','fxS',0.2,4).replace('min="0.2"','min="0.2" step="0.1"')}${K('แสงตามเมาส์','glow')}${K('ชื่อเว็บแบบกลิทช์','glitch')}${K('การ์ดเอียงตามเมาส์','tilt')}${K('ข้อความรองพิมพ์ทีละตัว','typing')}`;
  if(tab==='mus'){h+=`<h3>เพลย์ลิสต์</h3><div class="hint">วางลิงก์ YouTube, Spotify (เพลง/อัลบั้ม/เพลย์ลิสต์) หรือไฟล์ .mp3 ได้เลย Spotify ต้องกดเล่นเองในกล่องเพลเยอร์</div>`;C.tracks.forEach((t,i)=>h+=`<div class="itm"><input data-t="${i}" data-f="n" value="${esc(t.n)}" placeholder="ชื่อเพลง"><input data-t="${i}" data-f="u" value="${esc(t.u)}" placeholder="https://youtu.be/... หรือ open.spotify.com/..."><div class="row"><button class="btn" data-tp="${i}">▶ ทดลอง</button><button class="btn x" data-dt="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addT">＋ เพิ่มเพลง</button>`}
  if(tab==='mem'){h+=`<h3>หมวดหมู่</h3>`;C.cats.forEach((c,i)=>h+=`<div class="itm"><input data-c="${i}" data-f="n" value="${esc(c.n)}"><div class="row"><select data-c="${i}" data-f="g" style="width:auto"><option value="0" ${c.g==0?'selected':''}>แถวบน</option><option value="1" ${c.g==1?'selected':''}>แถวล่าง</option></select><button class="btn" data-mv="${i}">⬆</button><button class="btn" data-go="${esc(c.id)}">แก้สมาชิก</button><button class="btn x" data-dc="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addC">＋ เพิ่มหมวด</button>`;
   if(cur&&C.mem[cur]){h+=`<h3>สมาชิกในหมวดที่เปิดอยู่</h3>`;C.mem[cur].forEach((m,i)=>h+=`<div class="itm"><input data-m="${i}" data-f="n" value="${esc(m.n)}" placeholder="ชื่อ"><input data-m="${i}" data-f="r" value="${esc(m.r)}" placeholder="ตำแหน่ง/ป้าย เช่น FOUNDER"><input data-m="${i}" data-f="i" value="${esc(m.i)}" placeholder="ลิงก์รูปโปรไฟล์ https://..."><input type="file" accept="image/*" data-up="m${i}"><input data-m="${i}" data-f="f" value="${esc(m.f)}" placeholder="ลิงก์ Facebook"><input data-m="${i}" data-f="d" value="${esc(m.d)}" placeholder="ลิงก์ Discord"><div class="row"><button class="btn" data-ml="${i}">⬆</button><button class="btn x" data-dm="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addM">＋ เพิ่มสมาชิก</button>`}else h+=`<div class="hint" style="margin-top:8px">กด “แก้สมาชิก” ที่หมวดไหนก็ได้ เพื่อจัดการสมาชิกในหมวดนั้น</div>`}
- if(tab==='sec')h+=`<h3>เปลี่ยนรหัสผ่าน</h3><input id="op" type="password" placeholder="รหัสปัจจุบัน"><input id="np" type="password" placeholder="รหัสใหม่ (อย่างน้อย 8 ตัว)"><div id="stg"><i></i></div><input id="np2" type="password" placeholder="ยืนยันรหัสใหม่"><button class="btn" id="chp">บันทึกรหัสใหม่</button><div id="pm" class="hint"></div><h3>การป้องกัน</h3><label>ออกจากระบบอัตโนมัติเมื่อไม่ขยับ (นาที, 0 = ปิด)</label><input type="number" data-s="idle" min="0" max="120" value="${S.idle}"><label>ใส่รหัสผิดได้กี่ครั้งก่อนถูกล็อก</label><input type="number" data-s="max" min="3" max="10" value="${S.max}"><div class="row"><input type="checkbox" data-s="hg" ${S.hg?'checked':''}><label style="display:inline">ซ่อนปุ่มเฟือง</label></div><div class="hint">เปิดแอดมินได้ด้วย Ctrl+Shift+A หรือคลิกชื่อเว็บหน้าแรก 5 ครั้ง</div><div class="hint">รหัสผ่านถูกเข้ารหัส (PBKDF2 + salt) และล็อกเวลาเพิ่มขึ้นเมื่อใส่ผิดซ้ำ แต่ระบบนี้ทำงานในเบราว์เซอร์ จึงกันคนที่เปิดโค้ดแก้ไฟล์เองไม่ได้</div>`;
+ if(tab==='sec')h+=`<h3>รหัสผ่านและความปลอดภัย</h3><div class="hint">รหัสผ่านตรวจที่เซิร์ฟเวอร์ ไม่อยู่ในโค้ดหน้าเว็บ ใส่ผิด 5 ครั้งจะถูกล็อก และเวลารอเพิ่มขึ้นเรื่อยๆ</div><div class="warn">เปลี่ยนรหัสที่ Netlify → Site configuration → Environment variables → ADMIN_PASSWORD แล้วกด Deploy ใหม่</div><label>ออกจากระบบอัตโนมัติเมื่อไม่ขยับ (นาที, 0 = ปิด)</label><input type="number" data-s="idle" min="0" max="120" value="${S.idle}">${K('ซ่อนปุ่มเฟือง (ทุกคน)','hg')}<div class="hint">เปิดแอดมินได้ด้วย Ctrl+Shift+A หรือคลิกชื่อเว็บหน้าแรก 5 ครั้ง</div>`;
  if(tab==='dat')h+=`<h3>สำรอง / นำเข้า</h3><div class="row"><button class="btn" id="ex">Export</button><button class="btn x" id="rs">รีเซ็ตเนื้อหา</button></div><textarea id="im" rows="5" placeholder="Export แล้วคัดลอกไว้ หรือวาง JSON ที่นี่เพื่อนำเข้า"></textarea><button class="btn" id="imb">Import</button><div class="hint">ไฟล์ Export ไม่รวมรหัสผ่าน</div>`;
  pn.innerHTML=h}
 const pn=$('#pn');
@@ -224,11 +215,10 @@ pn.addEventListener('click',async e=>{const t=e.target,d=t.dataset,cur=location.
  if(t.id==='addT'){C.tracks.push({n:'เพลงใหม่',u:''});save();panel()}
  if(d.dt!=null){C.tracks.splice(d.dt,1);tI=0;save();panel();theme()}
  if(d.tp!=null){tI=+d.tp;loadT(true)}
- if(t.id==='chp'){const o=$('#op').value,n=$('#np').value,m=$('#pm');if(await hash(o,S.salt)!==S.h)m.textContent='รหัสปัจจุบันไม่ถูกต้อง';else if(n.length<8||strength(n)<3)m.textContent='รหัสใหม่อ่อนเกินไป (8 ตัวขึ้นไป ผสมตัวพิมพ์ใหญ่/เล็ก/ตัวเลข)';else if(n!==$('#np2').value)m.textContent='ยืนยันรหัสไม่ตรงกัน';else{await setPass(n,false);m.textContent='เปลี่ยนรหัสสำเร็จ ✓';setTimeout(panel,900)}}
  if(t.id==='ex')$('#im').value=JSON.stringify(C);
  if(t.id==='imb'){try{C=Object.assign(clone(DEF),JSON.parse($('#im').value));save();mk();loadT();render();panel()}catch(x){alert('JSON ไม่ถูกต้อง')}}
  if(t.id==='rs'&&confirm('รีเซ็ตเนื้อหาทั้งหมดกลับค่าเริ่มต้น? (รหัสผ่านไม่ถูกลบ)')){C=clone(DEF);save();mk();loadT();render();panel()}});
-(async()=>{await initSec();mk();loadT(false);render()})();
+(async()=>{try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok)C=Object.assign(clone(DEF),await r.json())}catch(e){}mk();loadT(false);render()})();
 </script>
 </body>
 </html>
