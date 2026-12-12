@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WINTERFELL GODMYHXND</title>
+<meta name="claude:search" content="Dark FiveM crew website with animated loader, glitch title, particle effects, category buttons, member cards with Facebook and Discord links, and a music playlist supporting YouTube, Spotify and mp3 links. Has a secured admin editor with hashed password, lockout and tabs for theme, effects, music, members and security. Resembles a gaming clan landing page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Orbitron:wght@500;800&family=Rajdhani:wght@500;700&family=Bebas+Neue&family=Kanit:wght@300;400;600&display=swap">
+<style>
+:root{--ac:#4da3ff;--ac2:#a56bff;--rad:16px;--bl:10px;--bgo:.3;--bgb:0px;--hf:Cinzel;--bg:#000;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--tx:#f2f4f8;--mu:#8a90a0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Kanit,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+h1,.hf{font-family:var(--hf),Kanit,serif;letter-spacing:.12em}
+#bg{position:fixed;inset:-20px;background:center/cover;opacity:var(--bgo);filter:blur(var(--bgb)) grayscale(.5);z-index:0;transition:.5s}
+#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+#glow{position:fixed;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 22%,transparent),transparent 65%);z-index:1;pointer-events:none;left:-999px;top:0}
+#loader{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .9s,visibility .9s,transform .9s}
+#loader.off{opacity:0;visibility:hidden;transform:scale(1.15)}
+#loader h1{font-size:clamp(28px,7vw,54px);margin:0;text-shadow:0 0 30px var(--ac)}
+#loader small{color:var(--mu);letter-spacing:.3em;font-size:11px}
+.bar{width:min(320px,70vw);height:3px;background:#222;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 14px var(--ac);transition:width .25s}
+#pct{font:12px Orbitron;color:var(--mu)}
+#enter{margin-top:8px;padding:10px 36px;border:1px solid var(--line);background:none;color:#fff;border-radius:40px;cursor:pointer;letter-spacing:.3em;font:inherit;opacity:0;pointer-events:none;transition:.4s}
+#enter.on{opacity:1;pointer-events:auto;animation:pu 1.6s infinite}@keyframes pu{50%{box-shadow:0 0 26px var(--ac)}}
+#enter:hover{background:var(--ac);border-color:var(--ac)}
+main{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:54px 20px 150px;text-align:center}
+#tick{position:relative;z-index:3;overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);background:rgba(0,0,0,.5);font-size:12px;color:var(--mu);letter-spacing:.2em;padding:7px 0}
+#tick span{display:inline-block;padding-left:100%;animation:mq 22s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
+header h1{font-size:clamp(26px,6vw,58px);margin:0;background:linear-gradient(90deg,#fff,var(--ac),var(--ac2),#fff);background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 7s linear infinite;cursor:pointer;position:relative;display:inline-block;user-select:none}
+@keyframes sh{to{background-position:250%}}
+.gl h1::before,.gl h1::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.gl h1::before{background-image:linear-gradient(var(--ac),var(--ac));clip-path:inset(0 0 60% 0);animation:g1 3s infinite steps(1)}
+.gl h1::after{background-image:linear-gradient(var(--ac2),var(--ac2));clip-path:inset(60% 0 0 0);animation:g1 2.4s infinite steps(1) reverse}
+@keyframes g1{0%,90%,100%{transform:none}92%{transform:translate(-4px,1px)}95%{transform:translate(4px,-1px)}}
+#sub{color:var(--mu);letter-spacing:.35em;font-size:12px;margin:12px 0 18px;min-height:18px}
+#sub::after{content:'|';animation:bl 1s infinite}@keyframes bl{50%{opacity:0}}
+.stats{display:flex;gap:30px;justify-content:center;margin:0 0 40px;font-size:12px;color:var(--mu)}.stats b{display:block;font:800 26px Orbitron;color:#fff}
+.grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.btn{padding:16px 30px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(var(--bl));color:var(--tx);border-radius:var(--rad);cursor:pointer;font:600 14px Kanit;letter-spacing:.08em;text-decoration:none;position:relative;overflow:hidden;transition:box-shadow .3s,border-color .3s}
+.btn::after{content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);transition:.6s}
+.btn:hover::after{left:140%}.btn:hover{border-color:var(--ac);box-shadow:0 0 30px -6px var(--ac)}
+.lbl{margin:34px 0 18px;color:var(--mu);font-size:11px;letter-spacing:.4em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:30px}
+.card{padding:30px 20px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(var(--bl));border-radius:calc(var(--rad) + 6px);transition:box-shadow .3s,border-color .3s,transform .15s;position:relative;animation:in .6s both}
+@keyframes in{from{opacity:0;transform:translateY(26px)}}
+.card:hover{box-shadow:0 0 44px -10px var(--ac);border-color:var(--ac)}
+.av{width:110px;height:110px;border-radius:50%;margin:0 auto 16px;background:#111 center/cover;position:relative}
+.av::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--ac),var(--ac2),var(--ac));z-index:-1;animation:rt 4s linear infinite}
+.av::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:#0a0a0f;z-index:-1}
+@keyframes rt{to{transform:rotate(360deg)}}
+.role{display:inline-block;font-size:10px;letter-spacing:.2em;padding:2px 10px;border-radius:20px;background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac);margin-bottom:8px}
+.nm{font:700 15px var(--hf),Kanit;letter-spacing:.08em;margin-bottom:20px}
+.lk{display:flex;gap:8px;flex-direction:column}
+.fb,.dc{display:block;color:#fff;text-decoration:none;padding:10px;border-radius:8px;font-size:13px;font-weight:600}.fb{background:#1877f2}.dc{background:#5865f2}.fb:hover,.dc:hover{filter:brightness(1.18)}
+.pg{display:flex;gap:8px;justify-content:center;margin-top:34px}.pg button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:#fff;cursor:pointer}.pg button.on{background:#fff;color:#000}
+.home{position:fixed!important;top:calc(44px + env(safe-area-inset-top,0px));right:18px;z-index:20;padding:10px 16px}
+footer{position:relative;z-index:2;color:#666;font-size:10px;letter-spacing:.2em;text-align:center;padding:0 0 110px}footer a{color:#999}
+#soc{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-direction:column;gap:10px}
+#soc a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:700;box-shadow:0 0 20px #0006;transition:.3s}#soc a:hover{transform:scale(1.15)}
+#player{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:10px;align-items:center;padding:8px 14px;border:1px solid var(--line);border-radius:40px;background:rgba(10,10,14,.82);backdrop-filter:blur(12px);font-size:12px;max-width:94vw}
+#player button{background:#fff;color:#000;border:0;width:28px;height:28px;border-radius:50%;cursor:pointer}#player .sm{background:none;color:#fff;width:22px}
+#player input{width:70px;accent-color:var(--ac)}
+#sp{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:29;width:300px;max-width:90vw;display:none;border-radius:14px;overflow:hidden}#sp.on{display:block}
+#yt{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;background:var(--ac);height:30%;animation:eq 1s infinite alternate;animation-play-state:paused}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}.playing .eq i{animation-play-state:running}@keyframes eq{to{height:100%}}
+#gear{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;background:none;border:0;color:#555;font-size:22px;cursor:pointer;transition:.4s}#gear:hover{color:#fff;transform:rotate(90deg)}.hg #gear{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:90;display:none;place-items:center;backdrop-filter:blur(6px)}.modal.on{display:grid}
+.box{background:#0d0d12;border:1px solid var(--line);border-radius:18px;padding:26px;width:min(340px,90vw);text-align:center}.box .btn{padding:10px 20px;margin:4px}
+input,select,textarea{width:100%;padding:9px 10px;background:#15151c;border:1px solid var(--line);border-radius:8px;color:#fff;font:inherit;margin:4px 0 10px}input[type=checkbox]{width:auto;margin:0}input[type=color]{height:36px;padding:2px}
+#badge{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;background:var(--ac);color:#000;padding:3px 16px;border-radius:30px;font-size:11px;font-weight:600;letter-spacing:.2em;display:none}.edit #badge{display:block}
+.edit [data-e]{outline:1px dashed var(--ac);outline-offset:3px;cursor:text}
+.pn{position:fixed;left:0;top:0;bottom:0;width:min(380px,100vw);background:#0b0b10f5;border-right:1px solid var(--line);z-index:70;overflow:auto;padding:14px 16px 90px;transform:translateX(-100%);transition:.35s;backdrop-filter:blur(14px);text-align:left;font-size:13px}.edit .pn{transform:none}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}.tabs button{flex:1;padding:8px 6px;font-size:12px;border:1px solid var(--line);background:none;color:#aaa;border-radius:8px;cursor:pointer}.tabs button.on{background:var(--ac);color:#000;border-color:var(--ac)}
+.pn h3{margin:16px 0 6px;font:600 13px Kanit;color:var(--ac)}.pn label{color:var(--mu);font-size:11px;display:block}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pn .btn{padding:7px 12px;font-size:12px;border-radius:8px}.x{color:#ff6b6b}.itm{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0}.hint{color:var(--mu);font-size:11px;margin:-6px 0 8px}
+.warn{background:#3a1a1a;border:1px solid #ff6b6b66;border-radius:8px;padding:8px;color:#ffb0b0;font-size:12px;margin-bottom:8px}
+#stg{height:5px;border-radius:5px;background:#222;margin:-4px 0 6px;overflow:hidden}#stg i{display:block;height:100%;width:0;transition:.3s}
+.edit main{padding-left:max(20px,min(400px,30vw))}@media(max-width:800px){.edit main{padding-left:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="badge">EDITING MODE</div>
+<div id="bg"></div><canvas id="fx"></canvas><div id="glow"></div>
+<div id="loader"><h1 id="ldT"></h1><small id="ldS"></small><div class="bar"><i id="ldB"></i></div><span id="pct">0%</span><button id="enter">ENTER</button></div>
+<div id="tick"><span id="tk"></span></div>
+<main><div id="app"></div></main>
+<footer id="ft"></footer>
+<div id="soc"></div>
+<div id="sp"></div><iframe id="yt" allow="autoplay" title="yt"></iframe>
+<div id="player"><span class="eq"><i></i><i></i><i></i></span><button class="sm" id="pv">⏮</button><button id="pp">▶</button><button class="sm" id="nx">⏭</button><span id="trk" style="overflow:hidden;white-space:nowrap;max-width:110px;text-overflow:ellipsis"></span><input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="volume"></div>
+<audio id="au"></audio>
+<button id="gear" aria-label="Admin">⚙</button>
+<div class="modal" id="mLogin"><div class="box"><h3 class="hf">ADMIN ACCESS</h3><input id="pw" type="password" placeholder="รหัสผ่านแอดมิน" autocomplete="off"><div id="err" style="color:#ff6b6b;font-size:12px;min-height:16px"></div><button class="btn" id="goLogin">LOGIN</button><button class="btn" id="cLogin">Cancel</button></div></div>
+<div class="modal" id="mOut"><div class="box"><h3 class="hf">LOGOUT SESSION</h3><p>ต้องการออกจากโหมดแก้ไขใช่หรือไม่?</p><button class="btn" id="goOut">LOGOUT</button><button class="btn" id="cOut">CANCEL</button></div></div>
+<div class="pn" id="pn"></div>
+<script>
+const KEY='wf_cfg_v2',$=s=>document.querySelector(s),enc=new TextEncoder();
+const DEF={title:'WINTERFELL GODMYHXND',sub:'NEVERBROKE IN WINTERFELL',mid:'POWER BY GODMYHXND',ld:'WINTERFELL',ldS:'GODMYHXND NEVERBROKE',tick:'ยินดีต้อนรับสู่ WINTERFELL GODMYHXND • NEVERBROKE • JOIN OUR DISCORD',
+bg:'',bgo:30,bgb:0,accent:'#4da3ff',ac2:'#a56bff',font:'Cinzel',rad:16,bl:10,bgc:'#000000',
+fxT:'snow',fxN:70,fxS:1,glow:true,glitch:true,tilt:true,typing:true,tickOn:true,stats:true,per:6,
+tracks:[{n:'Ariana Grande - bye',u:''}],fb:'https://www.facebook.com/profile.php?id=61571770321692',dc:'https://discord.gg/wu6EcBwJEF',
+foot:'DESIGNED BY AEGONX • POWERED BY KISSX<br>© 2026 ALL RIGHTS RESERVED.',
+cats:[{id:'founder',n:'FOUNDER WINTERFELL GODMYHXND',g:0},{id:'leader',n:'LEADER WINTERFELL GODMYHXND',g:0},{id:'member',n:'MEMBER WINTERFELL GODMYHXND',g:0},{id:'mgh',n:'MEMBER GODMYHXND',g:0},{id:'one',n:'ONESIXEIGHT',g:1},{id:'never',n:'NEVERBROKE',g:1}],
+mem:{founder:[{n:'FOUNDER 1',r:'FOUNDER',i:'',f:'',d:''}],leader:[{n:'LEADER 1',r:'LEADER',i:'',f:'',d:''}],member:[{n:'PHAYU WINTERFELL',r:'MEMBER',i:'',f:'',d:''},{n:'AXX WINTERFELL',r:'MEMBER',i:'',f:'',d:''},{n:'GUN WINTERFELL',r:'MEMBER',i:'',f:'',d:''}],mgh:[{n:'Highblue Godmyhxnd',r:'',i:'',f:'',d:''},{n:'Pizzx Godmyhxnd',r:'',i:'',f:'',d:''},{n:'Wesly Godmyhxnd',r:'',i:'',f:'',d:''}],one:[],never:[]}};
+let C=clone(DEF),S=null,edit=false,page=1,tab='gen',tI=0,lastAct=0;
+function clone(o){return JSON.parse(JSON.stringify(o))}
+try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');C=Object.assign(clone(DEF),j.c||{});S=j.s||null}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({c:C,s:S}))}catch(e){}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^(https?:\/\/|data:image\/)/i.test(u||'')?u:'';
+const safeL=u=>/^https?:\/\//i.test(u||'')?u:'';
+/* security: PBKDF2 hash + lockout + idle logout */
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+async function hash(p,salt){const k=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000,hash:'SHA-256'},k,256))}
+async function setPass(p,isDef){const s=b64(crypto.getRandomValues(new Uint8Array(16)));S=Object.assign(S||{},{salt:s,h:await hash(p,s),def:!!isDef});S.idle=S.idle??10;S.max=S.max??5;S.hg=S.hg??false;save()}
+async function initSec(){if(!S||!S.h)await setPass('admin1234',true);document.body.classList.toggle('hg',!!S.hg)}
+function lock(){try{return JSON.parse(localStorage.getItem('wf_lock')||'{"n":0,"u":0}')}catch(e){return{n:0,u:0}}}
+$('#goLogin').onclick=async()=>{await initSec();const L=lock(),now=Date.now();
+ if(L.u>now){$('#err').textContent='ล็อกชั่วคราว รออีก '+Math.ceil((L.u-now)/1000)+' วินาที';return}
+ if(await hash($('#pw').value,S.salt)===S.h){localStorage.setItem('wf_lock','{"n":0,"u":0}');openEd()}
+ else{L.n++;if(L.n>=S.max){L.u=now+Math.min(3600,30*2**(L.n-S.max))*1000}localStorage.setItem('wf_lock',JSON.stringify(L));$('#err').textContent='รหัสผ่านไม่ถูกต้อง ('+L.n+'/'+S.max+')'}
+ $('#pw').value=''};
+function openEd(){edit=true;document.body.classList.add('edit');$('#mLogin').classList.remove('on');$('#err').textContent='';lastAct=Date.now();panel();render()}
+function closeEd(){edit=false;document.body.classList.remove('edit');$('#mOut').classList.remove('on');render()}
+setInterval(()=>{if(edit&&S&&S.idle&&Date.now()-lastAct>S.idle*60000){closeEd()}},5000);
+['click','keydown','input'].forEach(e=>addEventListener(e,()=>lastAct=Date.now()));
+$('#gear').onclick=()=>edit?$('#mOut').classList.add('on'):($('#mLogin').classList.add('on'),$('#pw').focus());
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='a'){$('#gear').click()}});
+$('#cLogin').onclick=()=>$('#mLogin').classList.remove('on');$('#cOut').onclick=()=>$('#mOut').classList.remove('on');$('#goOut').onclick=closeEd;
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#goLogin').click()};
+/* theme */
+function theme(){const r=document.documentElement.style;r.setProperty('--ac',C.accent);r.setProperty('--ac2',C.ac2);r.setProperty('--rad',C.rad+'px');r.setProperty('--bl',C.bl+'px');r.setProperty('--bgo',C.bgo/100);r.setProperty('--bgb',C.bgb+'px');r.setProperty('--hf',C.font);r.setProperty('--bg',C.bgc);
+ $('#bg').style.backgroundImage=safe(C.bg)?`url("${safe(C.bg)}")`:'radial-gradient(ellipse at 50% 20%,#1b2636,#000 70%)';
+ $('#ldT').textContent=C.ld;$('#ldS').textContent=C.ldS;$('#ft').innerHTML=C.foot;document.title=C.title;
+ $('#tick').style.display=C.tickOn?'block':'none';$('#tk').textContent=C.tick;
+ $('#soc').innerHTML=(safeL(C.fb)?`<a href="${esc(C.fb)}" target="_blank" rel="noopener" style="background:#1877f2">f</a>`:'')+(safeL(C.dc)?`<a href="${esc(C.dc)}" target="_blank" rel="noopener" style="background:#5865f2">D</a>`:'');
+ $('#trk').textContent=(C.tracks[tI]||{}).n||'ไม่มีเพลง'}
+/* render */
+function ph(i){return safe(i)?`background-image:url("${esc(safe(i))}")`:'background-image:radial-gradient(circle,#2a2f3a,#000)'}
+function render(){theme();const m=location.hash.match(/^#cat-(.+)$/),app=$('#app');
+ if(!m){const b=g=>C.cats.filter(c=>c.g==g).map(c=>`<a class="btn" href="#cat-${esc(c.id)}">${esc(c.n)}</a>`).join('');
+  const tot=Object.values(C.mem).reduce((a,l)=>a+l.length,0);
+  app.innerHTML=`<header class="${C.glitch?'gl':''}"><h1 data-t="${esc(C.title)}" data-e="title" id="ttl">${esc(C.title)}</h1><p id="sub"></p></header>${C.stats?`<div class="stats"><div><b data-n="${tot}">0</b>MEMBERS</div><div><b data-n="${C.cats.length}">0</b>GROUPS</div></div>`:''}<div class="grid">${b(0)}</div><div class="lbl" data-e="mid">${esc(C.mid)}</div><div class="grid">${b(1)}</div>`;
+  typeSub();count()}
+ else{const c=C.cats.find(x=>x.id===m[1]);if(!c){location.hash='';return}
+  const L=C.mem[c.id]||[],P=Math.max(1,C.per),tp=Math.max(1,Math.ceil(L.length/P));page=Math.min(page,tp);
+  app.innerHTML=`<a class="btn home" href="#">⌂</a><header><h1 style="font-size:clamp(20px,4vw,34px);margin:0">${esc(c.n)}</h1><p style="color:var(--mu);letter-spacing:.3em;font-size:12px">${L.length} MEMBERS</p></header><div class="cards">${L.slice((page-1)*P,page*P).map((x,i)=>`<div class="card" style="animation-delay:${i*.08}s"><div class="av" style="${ph(x.i)}"></div>${x.r?`<div class="role">${esc(x.r)}</div>`:''}<div class="nm">${esc(x.n)}</div><div class="lk">${safeL(x.f)?`<a class="fb" href="${esc(x.f)}" target="_blank" rel="noopener">Facebook</a>`:''}${safeL(x.d)?`<a class="dc" href="${esc(x.d)}" target="_blank" rel="noopener">Discord</a>`:''}</div></div>`).join('')||'<p style="color:var(--mu)">ยังไม่มีสมาชิกในหมวดนี้</p>'}</div><div class="pg">${page>1?`<button data-p="${page-1}">‹</button>`:''}${Array.from({length:tp},(_,i)=>`<button data-p="${i+1}" class="${i+1===page?'on':''}">${i+1}</button>`).join('')}${page<tp?`<button data-p="${page+1}">›</button>`:''}</div>`}
+ document.querySelectorAll('.card').forEach(e=>{e.onmousemove=ev=>{if(!C.tilt)return;const r=e.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;e.style.transform=`perspective(700px) rotateY(${x*12}deg) rotateX(${-y*12}deg)`};e.onmouseleave=()=>e.style.transform=''});
+ if(edit)app.querySelectorAll('[data-e]').forEach(el=>{el.contentEditable=true;el.oninput=()=>{C[el.dataset.e]=el.textContent;save()}})}
+let tt;function typeSub(){const el=$('#sub');if(!el)return;clearInterval(tt);if(!C.typing||edit){el.textContent=C.sub;return}let i=0;tt=setInterval(()=>{el.textContent=C.sub.slice(0,++i);if(i>=C.sub.length)clearInterval(tt)},55)}
+function count(){document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n;let v=0;const t=setInterval(()=>{v+=Math.max(1,n/30);if(v>=n){v=n;clearInterval(t)}e.textContent=Math.round(v)},30)})}
+let tc=0;$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){page=+b.dataset.p;render()}if(e.target.id==='ttl'&&!edit&&++tc>=5){tc=0;$('#gear').click()}});
+addEventListener('hashchange',()=>{page=1;render();scrollTo(0,0);if(edit)panel()});
+addEventListener('mousemove',e=>{if(C.glow){const g=$('#glow');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}});
+/* loader */
+let p=0;const lt=setInterval(()=>{p=Math.min(100,p+Math.random()*16);$('#ldB').style.width=p+'%';$('#pct').textContent=Math.floor(p)+'%';if(p>=100){clearInterval(lt);$('#enter').classList.add('on')}},200);
+$('#enter').onclick=()=>{$('#loader').classList.add('off');loadT(true)};
+/* music: mp3 / youtube / spotify */
+const au=$('#au');au.volume=.5;let kind='',playing=false;
+function parse(u){u=u||'';let m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);if(m)return{k:'yt',id:m[1]};m=u.match(/open\.spotify\.com\/(?:intl-\w+\/)?(track|playlist|album|episode|show|artist)\/(\w+)/);if(m)return{k:'sp',t:m[1],id:m[2]};return safeL(u)?{k:'au',u}:{k:''}}
+function yc(f,a){$('#yt').contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*')}
+function setP(v){playing=v;$('#pp').textContent=v?'❚❚':'▶';$('#player').classList.toggle('playing',v)}
+function loadT(go){const t=C.tracks[tI];au.pause();au.removeAttribute('src');$('#yt').removeAttribute('src');$('#sp').innerHTML='';$('#sp').classList.remove('on');setP(false);$('#trk').textContent=t?t.n:'ไม่มีเพลง';if(!t)return;const r=parse(t.u);kind=r.k;
+ if(r.k==='au'){au.src=r.u;if(go)au.play().then(()=>setP(true)).catch(()=>{})}
+ if(r.k==='yt'){$('#yt').src=`https://www.youtube.com/embed/${r.id}?enablejsapi=1&autoplay=${go?1:0}&loop=1&playlist=${r.id}&controls=0`;if(go)setP(true)}
+ if(r.k==='sp'){$('#sp').innerHTML=`<iframe src="https://open.spotify.com/embed/${r.t}/${r.id}" width="100%" height="80" allow="autoplay;encrypted-media" style="border:0" title="spotify"></iframe>`;$('#sp').classList.add('on')}}
+$('#pp').onclick=()=>{if(!kind){loadT(true);return}if(kind==='au'){au.paused?au.play().then(()=>setP(true)):(au.pause(),setP(false))}else if(kind==='yt'){playing?(yc('pauseVideo'),setP(false)):(yc('playVideo'),setP(true))}};
+$('#nx').onclick=()=>{tI=(tI+1)%C.tracks.length;loadT(true)};$('#pv').onclick=()=>{tI=(tI-1+C.tracks.length)%C.tracks.length;loadT(true)};
+$('#vol').oninput=e=>{au.volume=e.target.value;if(kind==='yt')yc('setVolume',[e.target.value*100])};
+au.onended=()=>$('#nx').click();
+/* particles */
+const cv=$('#fx'),cx=cv.getContext('2d');let fl=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+function mk(){fl=Array.from({length:C.fxT==='none'?0:C.fxN},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.4+.6,s:Math.random()*.8+.3,d:Math.random()*6.28,a:Math.random()}))}
+(function loop(){cx.clearRect(0,0,cv.width,cv.height);const T=C.fxT,v=C.fxS;fl.forEach(f=>{f.d+=.02;
+ if(T==='snow'){f.y+=f.s*v;f.x+=Math.sin(f.d)*.5;cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}}
+ else if(T==='rain'){f.y+=f.s*14*v;cx.strokeStyle='rgba(150,190,255,.45)';cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x-2,f.y+14);cx.stroke();if(f.y>cv.height){f.y=-20;f.x=Math.random()*cv.width}}
+ else if(T==='stars'){cx.fillStyle=`rgba(255,255,255,${.3+Math.abs(Math.sin(f.d+f.a*9))*.7})`;cx.beginPath();cx.arc(f.x,f.y,f.r*.7,0,7);cx.fill()}
+ else if(T==='embers'){f.y-=f.s*v;f.x+=Math.sin(f.d)*.8;cx.fillStyle=`rgba(255,${120+f.a*80|0},40,.8)`;cx.shadowBlur=8;cx.shadowColor='#f60';cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();cx.shadowBlur=0;if(f.y<-5){f.y=cv.height+5;f.x=Math.random()*cv.width}}
+ else if(T==='fireflies'){f.x+=Math.sin(f.d)*.6*v;f.y+=Math.cos(f.d*.8)*.6*v;cx.fillStyle=C.accent;cx.globalAlpha=.3+Math.abs(Math.sin(f.d))*.7;cx.shadowBlur=14;cx.shadowColor=C.accent;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();cx.globalAlpha=1;cx.shadowBlur=0}});requestAnimationFrame(loop)})();
+/* admin panel */
+const TH={'Ice':['#4da3ff','#a56bff','#000000'],'Blood':['#ff2d4a','#ff8a2d','#0a0000'],'Toxic':['#39ff88','#00d4ff','#000a05'],'Gold':['#ffc94d','#ff7a3d','#0a0700'],'Violet':['#b36bff','#ff4dcb','#06000d'],'Mono':['#ffffff','#9aa0aa','#000000']};
+const FONTS=['Cinzel','Orbitron','Rajdhani','Bebas Neue','Kanit'];
+const F=(l,k,t='text',h='')=>`<label>${l}</label><input data-k="${k}" type="${t}" value="${esc(C[k])}">${h?`<div class="hint">${h}</div>`:''}`;
+const R=(l,k,a,b)=>`<label>${l}: <b>${C[k]}</b></label><input data-k="${k}" type="range" min="${a}" max="${b}" value="${C[k]}">`;
+const K=(l,k)=>`<div class="row" style="margin:6px 0"><input type="checkbox" data-k="${k}" ${C[k]?'checked':''}><label style="display:inline">${l}</label></div>`;
+const SEL=(l,k,o)=>`<label>${l}</label><select data-k="${k}">${o.map(x=>`<option ${C[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
+function panel(){const cur=(location.hash.match(/^#cat-(.+)$/)||[])[1];let h=`<div class="tabs">${[['gen','ทั่วไป'],['thm','ธีม'],['fxt','เอฟเฟกต์'],['mus','เพลง'],['mem','หมวด/สมาชิก'],['sec','ความปลอดภัย'],['dat','ข้อมูล']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><button class="btn" id="closeEd" style="width:100%">ออกจากโหมดแก้ไข</button>`;
+ if(S&&S.def)h+=`<div class="warn" style="margin-top:8px">⚠ ยังใช้รหัสเริ่มต้นอยู่ ไปแท็บ “ความปลอดภัย” เพื่อเปลี่ยนทันที</div>`;
+ if(tab==='gen')h+=`<h3>ข้อความ (คลิกแก้บนหน้าเว็บได้ด้วย)</h3>${F('ชื่อเว็บ','title')}${F('ข้อความรอง (พิมพ์ทีละตัว)','sub')}${F('หัวข้อกลาง','mid')}${F('ข้อความวิ่งด้านบน','tick')}${F('ข้อความหน้าโหลด','ld')}${F('ข้อความใต้ชื่อหน้าโหลด','ldS')}<label>ข้อความท้ายเว็บ (ข้อความธรรมดา)</label><textarea data-k="foot" rows="3">${esc(C.foot)}</textarea><h3>ลิงก์</h3>${F('Facebook (ปุ่มลอย)','fb')}${F('Discord (ปุ่มลอย)','dc')}${K('แสดงตัวเลขสถิติ','stats')}${K('แสดงแถบข้อความวิ่ง','tickOn')}${R('จำนวนการ์ดต่อหน้า','per',1,24)}`;
+ if(tab==='thm')h+=`<h3>ธีมสำเร็จรูป</h3><div class="row">${Object.keys(TH).map(n=>`<button class="btn" data-th="${n}">${n}</button>`).join('')}</div><h3>ปรับเอง</h3><label>สีหลัก</label><input data-k="accent" type="color" value="${C.accent}"><label>สีรอง</label><input data-k="ac2" type="color" value="${C.ac2}"><label>สีพื้นหลัง</label><input data-k="bgc" type="color" value="${C.bgc}">${SEL('ฟอนต์หัวข้อ','font',FONTS)}${R('ความโค้งมุม','rad',0,36)}${R('ความเบลอกระจก','bl',0,30)}<h3>รูปพื้นหลัง</h3>${F('ลิงก์รูป (https://...)','bg','text','ใช้ลิงก์รูปตรงๆ ที่ลงท้าย .jpg .png .webp เช่น Imgur, Discord CDN')}<label>หรืออัปโหลดรูป (ย่อให้อัตโนมัติ)</label><input type="file" accept="image/*" data-up="bg">${R('ความสว่างรูปพื้นหลัง %','bgo',0,100)}${R('ความเบลอรูปพื้นหลัง','bgb',0,20)}`;
+ if(tab==='fxt')h+=`${SEL('เอฟเฟกต์พื้นหลัง','fxT',['snow','rain','stars','embers','fireflies','none'])}${R('จำนวน','fxN',0,300)}${R('ความเร็ว','fxS',0.2,4).replace('min="0.2"','min="0.2" step="0.1"')}${K('แสงตามเมาส์','glow')}${K('ชื่อเว็บแบบกลิทช์','glitch')}${K('การ์ดเอียงตามเมาส์','tilt')}${K('ข้อความรองพิมพ์ทีละตัว','typing')}`;
+ if(tab==='mus'){h+=`<h3>เพลย์ลิสต์</h3><div class="hint">วางลิงก์ YouTube, Spotify (เพลง/อัลบั้ม/เพลย์ลิสต์) หรือไฟล์ .mp3 ได้เลย Spotify ต้องกดเล่นเองในกล่องเพลเยอร์</div>`;C.tracks.forEach((t,i)=>h+=`<div class="itm"><input data-t="${i}" data-f="n" value="${esc(t.n)}" placeholder="ชื่อเพลง"><input data-t="${i}" data-f="u" value="${esc(t.u)}" placeholder="https://youtu.be/... หรือ open.spotify.com/..."><div class="row"><button class="btn" data-tp="${i}">▶ ทดลอง</button><button class="btn x" data-dt="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addT">＋ เพิ่มเพลง</button>`}
+ if(tab==='mem'){h+=`<h3>หมวดหมู่</h3>`;C.cats.forEach((c,i)=>h+=`<div class="itm"><input data-c="${i}" data-f="n" value="${esc(c.n)}"><div class="row"><select data-c="${i}" data-f="g" style="width:auto"><option value="0" ${c.g==0?'selected':''}>แถวบน</option><option value="1" ${c.g==1?'selected':''}>แถวล่าง</option></select><button class="btn" data-mv="${i}">⬆</button><button class="btn" data-go="${esc(c.id)}">แก้สมาชิก</button><button class="btn x" data-dc="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addC">＋ เพิ่มหมวด</button>`;
+  if(cur&&C.mem[cur]){h+=`<h3>สมาชิกในหมวดที่เปิดอยู่</h3>`;C.mem[cur].forEach((m,i)=>h+=`<div class="itm"><input data-m="${i}" data-f="n" value="${esc(m.n)}" placeholder="ชื่อ"><input data-m="${i}" data-f="r" value="${esc(m.r)}" placeholder="ตำแหน่ง/ป้าย เช่น FOUNDER"><input data-m="${i}" data-f="i" value="${esc(m.i)}" placeholder="ลิงก์รูปโปรไฟล์ https://..."><input type="file" accept="image/*" data-up="m${i}"><input data-m="${i}" data-f="f" value="${esc(m.f)}" placeholder="ลิงก์ Facebook"><input data-m="${i}" data-f="d" value="${esc(m.d)}" placeholder="ลิงก์ Discord"><div class="row"><button class="btn" data-ml="${i}">⬆</button><button class="btn x" data-dm="${i}">ลบ</button></div></div>`);h+=`<button class="btn" id="addM">＋ เพิ่มสมาชิก</button>`}else h+=`<div class="hint" style="margin-top:8px">กด “แก้สมาชิก” ที่หมวดไหนก็ได้ เพื่อจัดการสมาชิกในหมวดนั้น</div>`}
+ if(tab==='sec')h+=`<h3>เปลี่ยนรหัสผ่าน</h3><input id="op" type="password" placeholder="รหัสปัจจุบัน"><input id="np" type="password" placeholder="รหัสใหม่ (อย่างน้อย 8 ตัว)"><div id="stg"><i></i></div><input id="np2" type="password" placeholder="ยืนยันรหัสใหม่"><button class="btn" id="chp">บันทึกรหัสใหม่</button><div id="pm" class="hint"></div><h3>การป้องกัน</h3><label>ออกจากระบบอัตโนมัติเมื่อไม่ขยับ (นาที, 0 = ปิด)</label><input type="number" data-s="idle" min="0" max="120" value="${S.idle}"><label>ใส่รหัสผิดได้กี่ครั้งก่อนถูกล็อก</label><input type="number" data-s="max" min="3" max="10" value="${S.max}"><div class="row"><input type="checkbox" data-s="hg" ${S.hg?'checked':''}><label style="display:inline">ซ่อนปุ่มเฟือง</label></div><div class="hint">เปิดแอดมินได้ด้วย Ctrl+Shift+A หรือคลิกชื่อเว็บหน้าแรก 5 ครั้ง</div><div class="hint">รหัสผ่านถูกเข้ารหัส (PBKDF2 + salt) และล็อกเวลาเพิ่มขึ้นเมื่อใส่ผิดซ้ำ แต่ระบบนี้ทำงานในเบราว์เซอร์ จึงกันคนที่เปิดโค้ดแก้ไฟล์เองไม่ได้</div>`;
+ if(tab==='dat')h+=`<h3>สำรอง / นำเข้า</h3><div class="row"><button class="btn" id="ex">Export</button><button class="btn x" id="rs">รีเซ็ตเนื้อหา</button></div><textarea id="im" rows="5" placeholder="Export แล้วคัดลอกไว้ หรือวาง JSON ที่นี่เพื่อนำเข้า"></textarea><button class="btn" id="imb">Import</button><div class="hint">ไฟล์ Export ไม่รวมรหัสผ่าน</div>`;
+ pn.innerHTML=h}
+const pn=$('#pn');
+function strength(p){let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^\w]/.test(p))s++;return s}
+function shrink(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*m;c.height=im.height*m;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
+pn.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(t.id==='np'){const s=strength(t.value);$('#stg i').style.cssText=`width:${s*20}%;background:${['#f55','#f55','#fa4','#ee4','#6d6','#4f8'][s]}`;return}
+ if(d.k){C[d.k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;if(['fxT','fxN'].includes(d.k))mk();if(t.type==='range')t.previousElementSibling.querySelector('b').textContent=t.value}
+ else if(d.s){S[d.s]=t.type==='checkbox'?t.checked:+t.value;if(d.s==='hg')document.body.classList.toggle('hg',S.hg)}
+ else if(d.t!=null)C.tracks[d.t][d.f]=t.value;
+ else if(d.c!=null)C.cats[d.c][d.f]=d.f==='g'?+t.value:t.value;
+ else if(d.m!=null)C.mem[location.hash.slice(5)][d.m][d.f]=t.value;
+ save();if(d.t==null)render()});
+pn.addEventListener('change',e=>{const t=e.target,u=t.dataset.up;if(u&&t.files[0])shrink(t.files[0],url=>{if(u==='bg')C.bg=url;else C.mem[location.hash.slice(5)][+u.slice(1)].i=url;save();render();panel()});
+ if(t.dataset.k==='fxT'||t.dataset.k==='font'){panel()}});
+pn.addEventListener('click',async e=>{const t=e.target,d=t.dataset,cur=location.hash.slice(5);
+ if(d.tab){tab=d.tab;panel()}if(t.id==='closeEd')$('#mOut').classList.add('on');
+ if(d.th){[C.accent,C.ac2,C.bgc]=TH[d.th];save();render();panel()}
+ if(d.go){location.hash='cat-'+d.go}
+ if(d.mv!=null&&d.mv>0){const a=C.cats;[a[d.mv-1],a[d.mv]]=[a[d.mv],a[d.mv-1]];save();render();panel()}
+ if(d.ml!=null&&d.ml>0){const a=C.mem[cur];[a[d.ml-1],a[d.ml]]=[a[d.ml],a[d.ml-1]];save();render();panel()}
+ if(d.dc!=null&&confirm('ลบหมวดนี้?')){C.cats.splice(d.dc,1);save();render();panel()}
+ if(t.id==='addC'){const id='c'+Date.now();C.cats.push({id,n:'NEW CATEGORY',g:1});C.mem[id]=[];save();render();panel()}
+ if(t.id==='addM'){C.mem[cur].push({n:'NEW MEMBER',r:'',i:'',f:'',d:''});save();render();panel()}
+ if(d.dm!=null){C.mem[cur].splice(d.dm,1);save();render();panel()}
+ if(t.id==='addT'){C.tracks.push({n:'เพลงใหม่',u:''});save();panel()}
+ if(d.dt!=null){C.tracks.splice(d.dt,1);tI=0;save();panel();theme()}
+ if(d.tp!=null){tI=+d.tp;loadT(true)}
+ if(t.id==='chp'){const o=$('#op').value,n=$('#np').value,m=$('#pm');if(await hash(o,S.salt)!==S.h)m.textContent='รหัสปัจจุบันไม่ถูกต้อง';else if(n.length<8||strength(n)<3)m.textContent='รหัสใหม่อ่อนเกินไป (8 ตัวขึ้นไป ผสมตัวพิมพ์ใหญ่/เล็ก/ตัวเลข)';else if(n!==$('#np2').value)m.textContent='ยืนยันรหัสไม่ตรงกัน';else{await setPass(n,false);m.textContent='เปลี่ยนรหัสสำเร็จ ✓';setTimeout(panel,900)}}
+ if(t.id==='ex')$('#im').value=JSON.stringify(C);
+ if(t.id==='imb'){try{C=Object.assign(clone(DEF),JSON.parse($('#im').value));save();mk();loadT();render();panel()}catch(x){alert('JSON ไม่ถูกต้อง')}}
+ if(t.id==='rs'&&confirm('รีเซ็ตเนื้อหาทั้งหมดกลับค่าเริ่มต้น? (รหัสผ่านไม่ถูกลบ)')){C=clone(DEF);save();mk();loadT();render();panel()}});
+(async()=>{await initSec();mk();loadT(false);render()})();
+</script>
+</body>
+</html>
