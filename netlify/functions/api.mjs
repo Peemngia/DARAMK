@@ -1,15 +1,16 @@
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 
-// ===== ตั้งรหัสแอดมินตรงนี้ (แก้ข้อความในเครื่องหมายคำพูด แล้ว commit ขึ้น GitHub) =====
+// ===== ตั้งรหัสแอดมินตรงนี้ แก้เฉพาะข้อความ "ระหว่าง" เครื่องหมายคำพูด (ต้องมีเครื่องหมาย " ครบทั้งหน้าและหลัง, ห้ามใช้ " หรือ \ ในรหัส) =====
+// (ถ้าไม่ได้แก้บรรทัดนี้ จะใช้ตัวแปร ADMIN_PASSWORD ที่ตั้งใน Netlify แทน ถ้ามี)
 const ADMIN_PASSWORD = "Dev_123456";
 // ===== (ไม่บังคับ) ใส่ Discord Webhook URL เพื่อให้แจ้งเตือนเมื่อมีใบสมัครใหม่ =====
 const DISCORD_WEBHOOK = "";
 // =====================================================================================
-const PASS = ADMIN_PASSWORD;
+const PASS = ADMIN_PASSWORD && ADMIN_PASSWORD !== "เปลี่ยนรหัสตรงนี้" ? ADMIN_PASSWORD : (process.env.ADMIN_PASSWORD || "");
 // ถ้าลืมรหัสที่เปลี่ยนในเว็บ: แก้ ADMIN_PASSWORD ด้านบน แล้วเพิ่มเลขนี้ (เช่น 1 → 2) รหัสในไฟล์จะกลับมาใช้แทน
 const RESET_VERSION = 1;
-const codeReady = PASS && PASS !== "เปลี่ยนรหัสตรงนี้";
+const codeReady = !!PASS;
 const scr = (p, salt) => crypto.scryptSync(String(p), salt, 32).toString("hex");
 async function getAuth(store) {
   const a = await store.get("admin-pass", { type: "json" });
