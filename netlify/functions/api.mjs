@@ -2,7 +2,7 @@ import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 
 // ===== ตั้งรหัสแอดมินตรงนี้ (แก้ข้อความในเครื่องหมายคำพูด แล้ว commit ขึ้น GitHub) =====
-const ADMIN_PASSWORD = "Dev_123456";
+const ADMIN_PASSWORD = Dev_123456";
 // ===== (ไม่บังคับ) ใส่ Discord Webhook URL เพื่อให้แจ้งเตือนเมื่อมีใบสมัครใหม่ =====
 const DISCORD_WEBHOOK = "";
 // =====================================================================================
@@ -174,6 +174,35 @@ export default async (req) => {
     if (!b64) return J({ error: "not found" }, 404);
     const type = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" }[name.split(".")[1]];
     return new Response(Buffer.from(b64, "base64"), { headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable" } });
+  }
+
+  // ===== อัปโหลดเพลง (เสียงล้วน) =====
+  const AUD = { mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", wav: "audio/wav", webm: "audio/webm" };
+  if (pathname === "/api/audio" && m === "POST") {
+    if (!valid(req, SEC)) return J({ error: "unauthorized" }, 401);
+    const b = await req.json().catch(() => null);
+    const mm = /^data:audio\/(mpeg|mp3|mp4|x-m4a|aac|ogg|wav|x-wav|webm);base64,([A-Za-z0-9+\/=]+)$/.exec((b && b.data) || "");
+    if (!mm || mm[2].length > 5.6e6) return J({ error: "ไฟล์เสียงไม่ถูกต้องหรือใหญ่เกิน 4 MB" }, 400);
+    const ext = { mpeg: "mp3", mp3: "mp3", mp4: "m4a", "x-m4a": "m4a", aac: "aac", ogg: "ogg", wav: "wav", "x-wav": "wav", webm: "webm" }[mm[1]];
+    const name = crypto.randomBytes(5).toString("hex") + "." + ext;
+    await store.set("aud-" + name, mm[2]);
+    return J({ url: "/api/audio/" + name });
+  }
+  if (pathname.startsWith("/api/audio/") && m === "GET") {
+    const name = pathname.slice(11);
+    if (!/^[0-9a-f]{10}\.(mp3|m4a|aac|ogg|wav|webm)$/.test(name)) return J({ error: "not found" }, 404);
+    const b64 = await store.get("aud-" + name);
+    if (!b64) return J({ error: "not found" }, 404);
+    const buf = Buffer.from(b64, "base64"), type = AUD[name.split(".")[1]];
+    const h = { "content-type": type, "accept-ranges": "bytes", "cache-control": "public, max-age=31536000, immutable" };
+    const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+    if (rg) {
+      let st = rg[1] ? +rg[1] : 0, en = rg[2] ? Math.min(+rg[2], buf.length - 1) : buf.length - 1;
+      if (!rg[1] && rg[2]) { st = Math.max(0, buf.length - +rg[2]); en = buf.length - 1; }
+      if (st > en || st >= buf.length) return new Response(null, { status: 416, headers: { "content-range": "bytes */" + buf.length } });
+      return new Response(buf.subarray(st, en + 1), { status: 206, headers: { ...h, "content-range": `bytes ${st}-${en}/${buf.length}`, "content-length": String(en - st + 1) } });
+    }
+    return new Response(buf, { headers: { ...h, "content-length": String(buf.length) } });
   }
 
   // ===== โหวต =====
