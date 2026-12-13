@@ -2,7 +2,7 @@ import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 
 // ===== ตั้งรหัสแอดมินตรงนี้ (แก้ข้อความในเครื่องหมายคำพูด แล้ว commit ขึ้น GitHub) =====
-const ADMIN_PASSWORD = Dev_123456";
+const ADMIN_PASSWORD = "Dev_123456";
 // ===== (ไม่บังคับ) ใส่ Discord Webhook URL เพื่อให้แจ้งเตือนเมื่อมีใบสมัครใหม่ =====
 const DISCORD_WEBHOOK = "";
 // =====================================================================================
