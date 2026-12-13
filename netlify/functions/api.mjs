@@ -179,6 +179,66 @@ export default async (req) => {
 
   // ===== อัปโหลดเพลง (เสียงล้วน) =====
   const AUD = { mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", wav: "audio/wav", webm: "audio/webm" };
+  // ===== เพลงไฟล์ใหญ่ (สูงสุด 20 MB): อัปโหลดทีละชิ้น + เล่นแบบดึงทีละช่วง =====
+  const CH = 3 * 1024 * 1024, MAXA = 20 * 1024 * 1024, ANAME = /^[0-9a-f]{10}\.(mp3|m4a|aac|ogg|wav|webm)$/;
+  const act = new URL(req.url).searchParams.get("a");
+  if (pathname === "/api/audio" && m === "POST" && act) {
+    if (!valid(req, SEC)) return J({ error: "unauthorized" }, 401);
+    const b = (await req.json().catch(() => null)) || {};
+    if (act === "init") {
+      const size = Number(b.size), ext = String(b.ext || "");
+      if (!(size > 0 && size <= MAXA) || !AUD[ext]) return J({ error: "ไฟล์ต้องเป็นไฟล์เสียงและไม่เกิน 20 MB" }, 400);
+      const name = crypto.randomBytes(5).toString("hex") + "." + ext;
+      await store.setJSON("audp-" + name, { size, n: Math.ceil(size / CH), t: Date.now() });
+      return J({ name });
+    }
+    const name = String(b.name || "");
+    if (!ANAME.test(name)) return J({ error: "bad name" }, 400);
+    const pend = await store.get("audp-" + name, { type: "json" });
+    if (!pend) return J({ error: "ไม่พบการอัปโหลดนี้ ลองใหม่" }, 404);
+    if (act === "chunk") {
+      const n = Number(b.n), data = String(b.data || "");
+      if (!Number.isInteger(n) || n < 0 || n >= pend.n || !/^[A-Za-z0-9+\/=]+$/.test(data)) return J({ error: "ชิ้นส่วนไม่ถูกต้อง" }, 400);
+      const expect = n < pend.n - 1 ? CH : pend.size - (pend.n - 1) * CH;
+      if (Buffer.from(data, "base64").length !== expect) return J({ error: "ขนาดชิ้นส่วนไม่ตรง ลองใหม่" }, 400);
+      await store.set(`audc-${name}-${n}`, data);
+      return J({ ok: true });
+    }
+    if (act === "done") {
+      const have = (await store.list({ prefix: `audc-${name}-` })).blobs.length;
+      if (have !== pend.n) return J({ error: "อัปโหลดไม่ครบ ลองใหม่" }, 400);
+      await store.setJSON("audm-" + name, { size: pend.size, n: pend.n });
+      await store.delete("audp-" + name);
+      return J({ url: "/api/audio/" + name });
+    }
+    return J({ error: "bad action" }, 400);
+  }
+  if (pathname.startsWith("/api/audio/") && m === "GET") {
+    const name = pathname.slice(11);
+    const man = ANAME.test(name) ? await store.get("audm-" + name, { type: "json" }) : null;
+    if (man) {
+      const total = man.size;
+      let st = 0, en = total - 1, partial = false;
+      const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+      if (rg) {
+        partial = true;
+        if (!rg[1] && rg[2]) st = Math.max(0, total - +rg[2]);
+        else { st = rg[1] ? +rg[1] : 0; if (rg[2]) en = Math.min(+rg[2], total - 1); }
+        if (st > en || st >= total) return new Response(null, { status: 416, headers: { "content-range": "bytes */" + total } });
+      }
+      if (en - st + 1 > CH) { en = st + CH - 1; partial = true; }
+      const parts = [];
+      for (let c = Math.floor(st / CH); c <= Math.floor(en / CH); c++) {
+        const b64 = await store.get(`audc-${name}-${c}`);
+        if (!b64) return J({ error: "ไฟล์เสียหาย" }, 500);
+        parts.push(Buffer.from(b64, "base64"));
+      }
+      const off = st - Math.floor(st / CH) * CH, body = Buffer.concat(parts).subarray(off, off + (en - st + 1));
+      const hd = { "content-type": AUD[name.split(".")[1]], "accept-ranges": "bytes", "content-length": String(body.length), "cache-control": "public, max-age=31536000, immutable" };
+      if (partial) hd["content-range"] = `bytes ${st}-${en}/${total}`;
+      return new Response(body, { status: partial ? 206 : 200, headers: hd });
+    }
+  }
   if (pathname === "/api/audio" && m === "POST") {
     if (!valid(req, SEC)) return J({ error: "unauthorized" }, 401);
     const b = await req.json().catch(() => null);
