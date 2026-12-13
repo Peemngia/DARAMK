@@ -266,6 +266,58 @@ export default async (req) => {
     return new Response(buf, { headers: { ...h, "content-length": String(buf.length) } });
   }
 
+  // ===== Feedback / ความคิดเห็น =====
+  const notify = (embed) => {
+    if (/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(DISCORD_WEBHOOK))
+      fetch(DISCORD_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [embed] }) }).catch(() => {});
+  };
+  if (pathname === "/api/feedback" && m === "POST") {
+    const b = await req.json().catch(() => null);
+    if (!b) return J({ error: "ข้อมูลไม่ถูกต้อง" }, 400);
+    if (b.website) return J({ ok: true });
+    if (!(await limit(store, "rl-fb-" + ipOf(req), 4, 3600e3))) return J({ error: "ส่งบ่อยเกินไป ลองใหม่ภายหลัง" }, 429);
+    const text = clean(b.text, 800);
+    if (text.length < 5) return J({ error: "กรอกข้อความอย่างน้อย 5 ตัวอักษร" }, 400);
+    const x = { text, rating: Math.max(0, Math.min(5, parseInt(b.rating) || 0)), cat: ["idea", "bug", "praise", "other"].includes(b.cat) ? b.cat : "other", contact: clean(b.contact, 80), page: clean(b.page, 60), ts: Date.now(), read: false };
+    x.id = "fb-" + x.ts + "-" + crypto.randomBytes(3).toString("hex");
+    await store.setJSON(x.id, x);
+    notify({ title: "Feedback: " + x.cat + (x.rating ? " (" + x.rating + "/5)" : ""), description: text.slice(0, 500), fields: [{ name: "ติดต่อ", value: x.contact || "-" }] });
+    return J({ ok: true });
+  }
+  if (pathname === "/api/feedback" && m === "GET") {
+    if (!valid(req, SEC)) return J({ error: "unauthorized" }, 401);
+    const { blobs } = await store.list({ prefix: "fb-" });
+    const items = (await Promise.all(blobs.slice(-300).map((b) => store.get(b.key, { type: "json" })))).filter(Boolean).sort((x, y) => y.ts - x.ts);
+    return J({ items });
+  }
+  if (pathname === "/api/feedbackadm" && m === "POST") {
+    if (!valid(req, SEC)) return J({ error: "unauthorized" }, 401);
+    const { id = "", action = "" } = (await req.json().catch(() => ({}))) || {};
+    if (!/^fb-\d+-[0-9a-f]{6}$/.test(id)) return J({ error: "bad id" }, 400);
+    if (action === "delete") { await store.delete(id); return J({ ok: true }); }
+    const x = await store.get(id, { type: "json" });
+    if (!x) return J({ error: "not found" }, 404);
+    x.read = action === "read";
+    await store.setJSON(id, x);
+    return J({ ok: true });
+  }
+  // ===== "คำตอบนี้ช่วยได้ไหม" =====
+  if (pathname === "/api/helpful" && m === "POST") {
+    const { id = "", v = "" } = (await req.json().catch(() => ({}))) || {};
+    if (!/^[\w-]{1,30}$/.test(id) || !["y", "n"].includes(v)) return J({ error: "ข้อมูลไม่ถูกต้อง" }, 400);
+    if (!(await limit(store, `rl-hp-${id}-${ipOf(req)}`, 1, 86400e3))) return J({ error: "คุณให้คะแนนข้อนี้ไปแล้ว" }, 429);
+    const c = (await store.get("hlp-" + id, { type: "json" })) || { y: 0, n: 0 };
+    c[v]++;
+    await store.setJSON("hlp-" + id, c);
+    return J({ ok: true });
+  }
+  if (pathname === "/api/helpful" && m === "GET") {
+    if (!valid(req, SEC)) return J({ error: "unauthorized" }, 401);
+    const { blobs } = await store.list({ prefix: "hlp-" });
+    const items = await Promise.all(blobs.map(async (b) => ({ id: b.key.slice(4), ...((await store.get(b.key, { type: "json" })) || { y: 0, n: 0 }) })));
+    return J({ items });
+  }
+
   // ===== โหวต =====
   if (pathname === "/api/poll") {
     const cfg = (await store.get("config", { type: "json" })) || {};
@@ -360,7 +412,10 @@ export default async (req) => {
     const cfg = (await store.get("config", { type: "json" })) || {};
     let pollVotes = 0;
     for (const p of cfg.polls || []) { const x = await store.get("votes-" + p.id, { type: "json" }); pollVotes += ((x && x.c) || []).reduce((a, b) => a + b, 0); }
-    return J({ visits: v.n, appsTotal: apps.length, appsNew: apps.filter((a) => a.status === "new").length, wallTotal: wall.length, wallPending: wall.filter((x) => !x.ok).length, pollVotes });
+    const fbs = (await Promise.all((await store.list({ prefix: "fb-" })).blobs.map((x) => store.get(x.key, { type: "json" })))).filter(Boolean);
+    const rated = fbs.filter((x) => x.rating > 0);
+    const fbInfo = { fbTotal: fbs.length, fbNew: fbs.filter((x) => !x.read).length, fbAvg: rated.length ? Math.round((rated.reduce((a, x) => a + x.rating, 0) / rated.length) * 10) / 10 : 0 };
+    return J({ ...fbInfo, visits: v.n, appsTotal: apps.length, appsNew: apps.filter((a) => a.status === "new").length, wallTotal: wall.length, wallPending: wall.filter((x) => !x.ok).length, pollVotes });
   }
   if (pathname === "/api/backups" && m === "GET") {
     if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
