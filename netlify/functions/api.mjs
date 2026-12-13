@@ -7,17 +7,33 @@ const ADMIN_PASSWORD = "Dev_123456";
 const DISCORD_WEBHOOK = "";
 // =====================================================================================
 const PASS = ADMIN_PASSWORD;
-const READY = PASS && PASS !== "เปลี่ยนรหัสตรงนี้";
+// ถ้าลืมรหัสที่เปลี่ยนในเว็บ: แก้ ADMIN_PASSWORD ด้านบน แล้วเพิ่มเลขนี้ (เช่น 1 → 2) รหัสในไฟล์จะกลับมาใช้แทน
+const RESET_VERSION = 1;
+const codeReady = PASS && PASS !== "เปลี่ยนรหัสตรงนี้";
+const scr = (p, salt) => crypto.scryptSync(String(p), salt, 32).toString("hex");
+async function getAuth(store) {
+  const a = await store.get("admin-pass", { type: "json" });
+  const stored = a && (a.rv || 0) >= RESET_VERSION ? a : null;
+  return { stored, secret: stored ? stored.h : codeReady ? PASS : "" };
+}
+function passOk(auth, password) {
+  const p = String(password ?? "");
+  if (auth.stored) {
+    const a = Buffer.from(scr(p, auth.stored.s), "hex"), b = Buffer.from(auth.stored.h, "hex");
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  }
+  return crypto.timingSafeEqual(sha(p), sha(PASS));
+}
 
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const sha = (x) => crypto.createHash("sha256").update(x).digest();
-const sign = (e) => `${e}.${crypto.createHmac("sha256", PASS).update(String(e)).digest("hex")}`;
-const valid = (req) => {
+const sign = (e, secret) => `${e}.${crypto.createHmac("sha256", secret).update(String(e)).digest("hex")}`;
+const valid = (req, secret) => {
   const t = (req.headers.get("authorization") || "").replace("Bearer ", "");
-  if (!t || !READY) return false;
+  if (!t || !secret) return false;
   const [e, s] = t.split(".");
   if (!(+e > Date.now())) return false;
-  const x = sign(e).split(".")[1];
+  const x = sign(e, secret).split(".")[1];
   return !!s && s.length === x.length && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(x));
 };
 const clean = (v, n) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
@@ -35,6 +51,7 @@ async function limit(store, key, max, windowMs) {
 }
 
 let cache = { t: 0, k: "", v: null };
+let dcCache = { t: 0, k: "", v: null };
 async function status(store) {
   const cfg = (await store.get("config", { type: "json" })) || {};
   const s = String(cfg.srv || "").trim();
@@ -61,34 +78,58 @@ async function status(store) {
 export default async (req) => {
   const { pathname } = new URL(req.url);
   const store = getStore("winterfell");
+  const AUTH = await getAuth(store), SEC = AUTH.secret, ready = !!AUTH.stored || !!codeReady;
   const m = req.method;
 
   if (pathname === "/api/config") {
     if (m === "GET") return J((await store.get("config", { type: "json" })) || {});
     if (m === "POST") {
-      if (!valid(req)) return J({ error: "unauthorized" }, 401);
+      if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
       const body = await req.text();
       if (body.length > 5e6) return J({ error: "too large" }, 413);
       let d; try { d = JSON.parse(body); } catch { return J({ error: "bad json" }, 400); }
+      const prev = await store.get("config", { type: "json" });
+      if (prev) {
+        const last = (await store.get("bak-last", { type: "json" })) || { t: 0 };
+        if (Date.now() - last.t > 300000) {
+          await store.setJSON("bak-" + Date.now(), prev);
+          await store.setJSON("bak-last", { t: Date.now() });
+          const keys = (await store.list({ prefix: "bak-" })).blobs.map((b) => b.key).filter((k) => /^bak-\d+$/.test(k)).sort();
+          for (const k of keys.slice(0, -15)) await store.delete(k);
+        }
+      }
       await store.setJSON("config", d);
       return J({ ok: true });
     }
   }
 
   if (pathname === "/api/login" && m === "POST") {
-    if (!READY) return J({ error: "ยังไม่ได้ตั้งรหัส: แก้ ADMIN_PASSWORD ในไฟล์ netlify/functions/api.mjs" }, 500);
+    if (!ready) return J({ error: "ยังไม่ได้ตั้งรหัส: แก้ ADMIN_PASSWORD ในไฟล์ netlify/functions/api.mjs" }, 500);
     const key = "lock-" + ipOf(req);
     const L = (await store.get(key, { type: "json" })) || { n: 0, u: 0 };
     if (L.u > Date.now()) return J({ error: "ล็อกชั่วคราว", wait: Math.ceil((L.u - Date.now()) / 1000) }, 429);
     const { password = "" } = await req.json().catch(() => ({}));
-    if (crypto.timingSafeEqual(sha(String(password)), sha(PASS))) {
+    if (passOk(AUTH, password)) {
       await store.delete(key);
-      return J({ token: sign(Date.now() + 8 * 3600e3) });
+      return J({ token: sign(Date.now() + 8 * 3600e3, SEC), def: !AUTH.stored });
     }
     L.n++;
     if (L.n >= 5) L.u = Date.now() + Math.min(3600, 30 * 2 ** (L.n - 5)) * 1000;
     await store.setJSON(key, L);
     return J({ error: "รหัสผ่านไม่ถูกต้อง", left: Math.max(0, 5 - L.n) }, 401);
+  }
+
+  // เปลี่ยนรหัสผ่านในเว็บ (ต้องล็อกอินอยู่ + ใส่รหัสเดิม)
+  if (pathname === "/api/passwd" && m === "POST") {
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+    if (!(await limit(store, "rl-pw-" + ipOf(req), 6, 600e3))) return J({ error: "ลองบ่อยเกินไป รอสักครู่" }, 429);
+    const { current = "", next = "" } = (await req.json().catch(() => ({}))) || {};
+    if (!passOk(AUTH, current)) return J({ error: "รหัสปัจจุบันไม่ถูกต้อง" }, 401);
+    const n = String(next);
+    if (n.length < 8 || n.length > 100 || !/[A-Za-z]/.test(n) || !/\d/.test(n)) return J({ error: "รหัสใหม่ต้องยาว 8 ตัวขึ้นไป และมีทั้งตัวอักษรและตัวเลข" }, 400);
+    const salt = crypto.randomBytes(16).toString("hex"), h = scr(n, salt);
+    await store.setJSON("admin-pass", { s: salt, h, rv: RESET_VERSION });
+    return J({ ok: true, token: sign(Date.now() + 8 * 3600e3, h) });
   }
 
   if (pathname === "/api/status" && m === "GET") return J(await status(store));
@@ -97,6 +138,155 @@ export default async (req) => {
     const v = (await store.get("visits", { type: "json" })) || { n: 0 };
     if (m === "POST") { v.n++; await store.setJSON("visits", v); }
     return J({ n: v.n });
+  }
+
+  // ดึงชื่อเพลง/วิดีโอจากลิงก์ (เฉพาะแอดมิน, ปลายทางคงที่)
+  if (pathname === "/api/meta" && m === "GET") {
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+    const u = new URL(req.url).searchParams.get("u") || "";
+    let ep = "";
+    if (/^https:\/\/((www|m|music)\.)?youtube\.com\//.test(u) || /^https:\/\/youtu\.be\//.test(u)) ep = "https://www.youtube.com/oembed?format=json&url=";
+    else if (/^https:\/\/open\.spotify\.com\//.test(u)) ep = "https://open.spotify.com/oembed?url=";
+    else if (/^https:\/\/(www\.|m\.)?soundcloud\.com\//.test(u)) ep = "https://soundcloud.com/oembed?format=json&url=";
+    if (!ep) return J({ error: "unsupported" }, 400);
+    try {
+      const r = await fetch(ep + encodeURIComponent(u), { signal: AbortSignal.timeout(6000) });
+      if (!r.ok) throw 0;
+      const d = await r.json();
+      return J({ title: String(d.title || "").slice(0, 120), thumb: d.thumbnail_url || "" });
+    } catch { return J({ error: "ไม่พบข้อมูลของลิงก์นี้" }, 404); }
+  }
+
+  // อัปโหลดรูปเก็บบนเซิร์ฟเวอร์ (แอดมิน) และเปิดดูได้ทุกคน
+  if (pathname === "/api/img" && m === "POST") {
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+    const b = await req.json().catch(() => null);
+    const mm = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec((b && b.data) || "");
+    if (!mm || mm[2].length > 2.6e6) return J({ error: "ไฟล์รูปไม่ถูกต้องหรือใหญ่เกินไป" }, 400);
+    const name = crypto.randomBytes(5).toString("hex") + "." + (mm[1] === "jpeg" ? "jpg" : mm[1]);
+    await store.set("img-" + name, mm[2]);
+    return J({ url: "/api/img/" + name });
+  }
+  if (pathname.startsWith("/api/img/") && m === "GET") {
+    const name = pathname.slice(9);
+    if (!/^[0-9a-f]{10}\.(jpg|png|webp)$/.test(name)) return J({ error: "not found" }, 404);
+    const b64 = await store.get("img-" + name);
+    if (!b64) return J({ error: "not found" }, 404);
+    const type = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" }[name.split(".")[1]];
+    return new Response(Buffer.from(b64, "base64"), { headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable" } });
+  }
+
+  // ===== โหวต =====
+  if (pathname === "/api/poll") {
+    const cfg = (await store.get("config", { type: "json" })) || {};
+    const polls = (cfg.polls || []).filter((p) => /^[\w-]{1,30}$/.test(String(p.id))).map((p) => ({ id: String(p.id), n: String(p.o || "").split("\n").map((x) => x.trim()).filter(Boolean).length }));
+    if (m === "GET") {
+      const counts = {};
+      for (const p of polls) { const v = await store.get("votes-" + p.id, { type: "json" }); counts[p.id] = Array.from({ length: p.n }, (_, i) => (v && v.c && v.c[i]) || 0); }
+      return J({ counts });
+    }
+    if (m === "POST") {
+      const { id = "", opt = -1 } = (await req.json().catch(() => ({}))) || {};
+      const p = polls.find((x) => x.id === id);
+      if (!p || !Number.isInteger(opt) || opt < 0 || opt >= p.n) return J({ error: "ข้อมูลโหวตไม่ถูกต้อง" }, 400);
+      const v = (await store.get("votes-" + id, { type: "json" })) || { c: [], v: 0 };
+      const key = `pv-${id}-${v.v || 0}-${ipOf(req)}`;
+      if (await store.get(key, { type: "json" })) return J({ error: "คุณโหวตไปแล้ว" }, 409);
+      await store.setJSON(key, { t: Date.now() });
+      v.c = Array.from({ length: p.n }, (_, i) => (v.c && v.c[i]) || 0);
+      v.c[opt]++;
+      await store.setJSON("votes-" + id, v);
+      return J({ ok: true });
+    }
+  }
+  if (pathname === "/api/pollreset" && m === "POST") {
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+    const { id = "" } = (await req.json().catch(() => ({}))) || {};
+    if (!/^[\w-]{1,30}$/.test(id)) return J({ error: "bad id" }, 400);
+    const v = (await store.get("votes-" + id, { type: "json" })) || { v: 0 };
+    await store.setJSON("votes-" + id, { c: [], v: (v.v || 0) + 1 });
+    return J({ ok: true });
+  }
+
+  // ===== กระทู้ / สมุดเยี่ยม =====
+  if (pathname === "/api/wall") {
+    const cfg = (await store.get("config", { type: "json" })) || {};
+    if (m === "GET") {
+      const all = new URL(req.url).searchParams.get("all") === "1";
+      if (all && !(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+      const { blobs } = await store.list({ prefix: "wall-" });
+      let items = (await Promise.all(blobs.slice(-300).map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+      if (!all) items = items.filter((x) => x.ok);
+      items.sort((x, y) => y.ts - x.ts);
+      return J({ items: items.slice(0, all ? 300 : 60), mod: !!cfg.wallMod });
+    }
+    if (m === "POST") {
+      const b = await req.json().catch(() => null);
+      if (!b) return J({ error: "ข้อมูลไม่ถูกต้อง" }, 400);
+      if (b.website) return J({ ok: true });
+      if (cfg.wallOn === false) return J({ error: "ปิดรับข้อความอยู่" }, 403);
+      if (!(await limit(store, "rl-wall-" + ipOf(req), 4, 3600e3))) return J({ error: "ส่งบ่อยเกินไป ลองใหม่ภายหลัง" }, 429);
+      const x = { name: clean(b.name, 30), text: clean(b.text, 300) };
+      if (x.name.length < 1 || x.text.length < 2) return J({ error: "กรอกชื่อและข้อความให้ครบ" }, 400);
+      x.id = "wall-" + Date.now() + "-" + crypto.randomBytes(3).toString("hex");
+      x.ts = Date.now(); x.ok = !cfg.wallMod;
+      await store.setJSON(x.id, x);
+      return J({ ok: true, pending: !x.ok });
+    }
+  }
+  if (pathname === "/api/walladm" && m === "POST") {
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+    const { id = "", action = "" } = (await req.json().catch(() => ({}))) || {};
+    if (!/^wall-\d+-[0-9a-f]{6}$/.test(id)) return J({ error: "bad id" }, 400);
+    if (action === "delete") { await store.delete(id); return J({ ok: true }); }
+    const x = await store.get(id, { type: "json" });
+    if (!x) return J({ error: "not found" }, 404);
+    x.ok = action === "approve";
+    await store.setJSON(id, x);
+    return J({ ok: true });
+  }
+
+  // ===== วิดเจ็ต Discord =====
+  if (pathname === "/api/discord" && m === "GET") {
+    const cfg = (await store.get("config", { type: "json" })) || {};
+    const id = String(cfg.dcId || "").trim();
+    if (!/^\d{15,25}$/.test(id)) return J({ online: false });
+    if (dcCache.k === id && Date.now() - dcCache.t < 60000) return J(dcCache.v);
+    let out = { online: false };
+    try {
+      const r = await fetch("https://discord.com/api/guilds/" + id + "/widget.json", { signal: AbortSignal.timeout(6000) });
+      if (r.ok) { const d = await r.json(); out = { online: true, name: String(d.name || "").slice(0, 80), count: d.presence_count || 0, invite: d.instant_invite || "" }; }
+    } catch {}
+    dcCache = { t: Date.now(), k: id, v: out };
+    return J(out);
+  }
+
+  // ===== สถิติ / ประวัติสำรอง (แอดมิน) =====
+  if (pathname === "/api/stats" && m === "GET") {
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+    const v = (await store.get("visits", { type: "json" })) || { n: 0 };
+    const apps = (await Promise.all((await store.list({ prefix: "app-" })).blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+    const wall = (await Promise.all((await store.list({ prefix: "wall-" })).blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+    const cfg = (await store.get("config", { type: "json" })) || {};
+    let pollVotes = 0;
+    for (const p of cfg.polls || []) { const x = await store.get("votes-" + p.id, { type: "json" }); pollVotes += ((x && x.c) || []).reduce((a, b) => a + b, 0); }
+    return J({ visits: v.n, appsTotal: apps.length, appsNew: apps.filter((a) => a.status === "new").length, wallTotal: wall.length, wallPending: wall.filter((x) => !x.ok).length, pollVotes });
+  }
+  if (pathname === "/api/backups" && m === "GET") {
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+    const keys = (await store.list({ prefix: "bak-" })).blobs.map((b) => b.key).filter((k) => /^bak-\d+$/.test(k)).sort().reverse();
+    return J({ items: keys.map((k) => ({ key: k, ts: +k.slice(4) })) });
+  }
+  if (pathname === "/api/restore" && m === "POST") {
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
+    const { key = "" } = (await req.json().catch(() => ({}))) || {};
+    if (!/^bak-\d+$/.test(key)) return J({ error: "bad key" }, 400);
+    const b = await store.get(key, { type: "json" });
+    if (!b) return J({ error: "not found" }, 404);
+    const cur = await store.get("config", { type: "json" });
+    if (cur) await store.setJSON("bak-" + Date.now(), cur);
+    await store.setJSON("config", b);
+    return J({ ok: true, config: b });
   }
 
   if (pathname === "/api/apply" && m === "POST") {
@@ -116,7 +306,7 @@ export default async (req) => {
   }
 
   if (pathname === "/api/apps") {
-    if (!valid(req)) return J({ error: "unauthorized" }, 401);
+    if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
     if (m === "GET") {
       const { blobs } = await store.list({ prefix: "app-" });
       const apps = (await Promise.all(blobs.slice(0, 300).map((b) => store.get(b.key, { type: "json" })))).filter(Boolean).sort((x, y) => y.ts - x.ts);

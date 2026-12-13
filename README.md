@@ -1,4 +1,3 @@
 # WINTERFELL GODMYHXND
-Static site + Netlify Function (`/api/*`), data stored in Netlify Blobs.
-Set the admin password in `netlify/functions/api.mjs` (ADMIN_PASSWORD). Keep the repo Private.
-Optional: DISCORD_WEBHOOK in the same file for new-application alerts.
+Static site + Netlify Function (`/api/*`), data in Netlify Blobs.
+Set ADMIN_PASSWORD (and optional DISCORD_WEBHOOK) in `netlify/functions/api.mjs`. Keep the repo Private.
