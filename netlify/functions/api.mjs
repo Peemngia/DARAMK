@@ -198,6 +198,22 @@ function buildSys(cfg, a, lang) {
 }
 const maskKey = (k) => (k ? "…" + k.slice(-4) : "");
 
+// ===== เปลี่ยนชื่อแบรนด์เดิม (WINTERFELL GODMYHXND) -> DARA MK ในข้อมูลที่บันทึกไว้ (ทำครั้งเดียวและสำรองของเดิมไว้) =====
+const OLD_BRAND = [["WINTERFELL GODMYHXND", "DARA MK"], ["NEVERBROKE IN WINTERFELL", "PLAYER IN DARA MK"], ["GODMYHXND NEVERBROKE", "GOD MODE 2K27"], ["POWER BY GODMYHXND", "GOD MODE BY DARA MK"], ["WINTERFELL", "DARA MK"], ["GODMYHXND", "DARA MK"]];
+// ค่าตั้งต้นเดิมที่เป็นของเว็บต้นแบบ (ลิงก์ Facebook/Discord และเครดิต) ล้างทิ้งเพื่อไม่ให้พาผู้เข้าชมไปที่อื่น
+const OLD_EXACT = new Map([["https://www.facebook.com/profile.php?id=61571770321692", ""], ["https://discord.gg/wu6EcBwJEF", ""], ["DESIGNED BY AEGONX • POWERED BY KISSX<br>© 2026 ALL RIGHTS RESERVED.", "© 2027 DARA MK<br>ALL RIGHTS RESERVED."]]);
+function rebrand(v) {
+  if (typeof v === "string") {
+    if (OLD_EXACT.has(v)) return OLD_EXACT.get(v);
+    let o = v;
+    for (const [a, b] of OLD_BRAND) o = o.split(a).join(b);
+    return o;
+  }
+  if (Array.isArray(v)) return v.map(rebrand);
+  if (v && typeof v === "object") { const r = {}; for (const k of Object.keys(v)) r[k] = rebrand(v[k]); return r; }
+  return v;
+}
+
 export default async (req) => {
   const { pathname } = new URL(req.url);
   const store = getStore("winterfell");
@@ -205,7 +221,17 @@ export default async (req) => {
   const m = req.method;
 
   if (pathname === "/api/config") {
-    if (m === "GET") return J((await store.get("config", { type: "json" })) || {});
+    if (m === "GET") {
+      const c = await store.get("config", { type: "json" });
+      if (!c) return J({});
+      const n = rebrand(c);
+      if (JSON.stringify(n) !== JSON.stringify(c)) {
+        await store.setJSON("bak-" + Date.now(), c); // เก็บเวอร์ชันก่อนเปลี่ยนชื่อไว้ในแท็บ "ประวัติ"
+        await store.setJSON("config", n);
+        return J(n);
+      }
+      return J(c);
+    }
     if (m === "POST") {
       if (!(valid(req, SEC))) return J({ error: "unauthorized" }, 401);
       const body = await req.text();
@@ -390,7 +416,7 @@ export default async (req) => {
 
   // ===== AI routes =====
   if (pathname === "/api/ai/chat" && m === "POST") {
-    const cfg = (await store.get("config", { type: "json" })) || {};
+    const cfg = rebrand((await store.get("config", { type: "json" })) || {});
     const a = aiCfg(cfg);
     if (!a.on) return J({ error: "off" }, 403);
     const { key } = await aiKey(store);

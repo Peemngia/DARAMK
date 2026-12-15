@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WINTERFELL GODMYHXND</title>
+<title>DARA MK</title>
 <meta name="claude:search" content="Dark FiveM crew website with animated loader, glitch title, particle effects, category buttons, member cards with Facebook and Discord links, and a music playlist supporting YouTube, Spotify and mp3 links. Has a secured admin editor with hashed password, lockout and tabs for theme, effects, music, members and security. Resembles a gaming clan landing page.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Orbitron:wght@500;800&family=Rajdhani:wght@500;700&family=Bebas+Neue&family=Kanit:wght@300;400;600&display=swap">
 <style>
@@ -115,8 +115,8 @@ input,select,textarea{width:100%;padding:9px 10px;background:#15151c;border:1px 
 .pmain{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
 .disc{position:relative;width:64px;height:64px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,.1),transparent 28%,rgba(255,255,255,.1) 50%,transparent 78%),repeating-radial-gradient(circle,#0c0c10 0 2px,#1d1d25 2px 3px);box-shadow:0 0 0 2px #000,0 0 24px -4px var(--ac);animation:rt 6s linear infinite;animation-play-state:paused;display:grid;place-items:center}
 .playing .disc{animation-play-state:running}
-.disc img{width:36px;height:36px;border-radius:50%;object-fit:cover;position:relative;z-index:1;border:2px solid #000}
-.disc.nocv::after{content:'♪';position:absolute;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#000;font-size:17px;z-index:1}
+.disc img{width:40px;height:40px;border-radius:50%;object-fit:cover;position:relative;z-index:1;border:2px solid #000}
+.disc.nocv::after{content:'♪';position:absolute;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#000;font-size:17px;z-index:1}
 .disc::before{content:'';position:absolute;width:9px;height:9px;border-radius:50%;background:#050508;border:1px solid #444;z-index:3}
 .pinfo{min-width:0}#trk{font:600 13px Kanit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pnum{color:var(--mu);font-size:11px;margin-top:2px}
 .pctl{display:flex;gap:4px;align-items:center}
@@ -194,6 +194,8 @@ input,select,textarea{width:100%;padding:9px 10px;background:#15151c;border:1px 
 .aif{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line)}.aif textarea{flex:1;margin:0;resize:none;max-height:110px;border-radius:14px;padding:9px 12px}.aif button:disabled{opacity:.4}
 .aiw{text-align:center;color:var(--mu);font-size:10px;padding:0 10px 8px}
 @media(max-width:700px){#aip{left:0;right:0;bottom:0;width:auto;max-width:none;height:min(80dvh,680px);border-radius:20px 20px 0 0}.aif textarea{font-size:16px}}
+.disc{will-change:transform;transform-origin:50% 50%}
+@media(prefers-reduced-motion:reduce){.disc{animation:rt 16s linear infinite!important;animation-play-state:paused!important}.playing .disc{animation-play-state:running!important}}
 </style>
 <style id="ucss"></style>
 <link id="fav" rel="icon" href="data:,">
@@ -258,13 +260,13 @@ const EC=s=>C.emo!=='off'?emoConv(s):s;
 function favSvg(){let t=(C.icon||'').trim();t=EC(t);if(!t)t=[...String(LT('title')||'W').trim()][0]||'W';t=[...t].slice(0,2).join('').toUpperCase();
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${esc(C.accent)}"/><stop offset="1" stop-color="${esc(C.ac2)}"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="#000"/><rect x="5" y="5" width="90" height="90" rx="20" fill="none" stroke="url(#g)" stroke-width="6"/><text x="50" y="67" font-size="${[...t].length>1?44:58}" font-family="Arial,Helvetica,sans-serif" font-weight="700" text-anchor="middle" fill="url(#g)">${esc(t)}</text></svg>`}
 
-const DEF={ai:{on:false,name:'AI Assistant',greet:'',greet_en:'',persona:'',model:'auto',temp:0.6,maxTok:1024,perIp:20,dayCap:500,site:true,refreshH:6,chips:'สมัครเข้าร่วมยังไง?\nมีกฎอะไรบ้าง?\nกิจกรรมถัดไปคืออะไร?',chips_en:'How do I join?\nWhat are the rules?\nWhat is the next event?'},helpOn:true,fbOn:true,tourOn:true,faq:[{id:'f1',q:'เพลงไม่เล่นหรือไม่มีเสียง ต้องทำอย่างไร',q_en:'The music does not play or has no sound. What should I do?',a:'เบราว์เซอร์จะไม่เล่นเสียงเองจนกว่าคุณจะกดอะไรสักอย่างบนหน้าเว็บ ลองกดปุ่มเล่นที่เพลเยอร์ และตรวจว่าไม่ได้ปิดเสียงเครื่องหรือปิดเสียงในเพลเยอร์',a_en:'Browsers do not play sound until you interact with the page. Press play on the player and check that your device and the player are not muted.'},{id:'f2',q:'สมัครเข้าร่วมอย่างไร',q_en:'How do I apply to join?',a:'ไปที่เมนู “สมัครเข้าร่วม” กรอกข้อมูลให้ครบแล้วกดส่ง ทีมงานจะติดต่อกลับทาง Discord',a_en:'Open “Join us”, fill in the form and submit it. Our team will contact you on Discord.'},{id:'f3',q:'ใช้งานบนมือถือได้ไหม',q_en:'Can I use the site on my phone?',a:'ได้ เว็บปรับตามหน้าจอโดยอัตโนมัติ เลื่อนแถบเมนูไปทางซ้าย-ขวาได้ และย่อเพลเยอร์ให้เล็กได้',a_en:'Yes. The site adapts to your screen, the menu bar can be swiped sideways and the player can be minimised.'},{id:'f4',q:'โหวตซ้ำได้ไหม',q_en:'Can I vote more than once?',a:'โหวตได้ครั้งเดียวต่อโพล',a_en:'You can vote once per poll.'},{id:'f5',q:'พบปัญหาหรืออยากเสนอแนะ ติดต่อได้อย่างไร',q_en:'I found a problem or have a suggestion. How can I reach you?',a:'กดปุ่มข้อความที่มุมซ้ายล่างเพื่อส่งความคิดเห็น หรือเข้าหน้า “ลิงก์” เพื่อติดต่อทาง Discord/Facebook',a_en:'Press the message button at the bottom left to send feedback, or open “Links” to reach us on Discord/Facebook.'}],plOn:true,favicon:'',lang:'auto',langOn:true,title_en:'',sub_en:'',mid_en:'',tick_en:'',ld_en:'',ldS_en:'',foot_en:'',applyQ_en:'Why do you want to join us?',maintMsg_en:'The site is under maintenance. We will be back soon.',popT_en:'Announcement',popX_en:'',maint:false,maintMsg:'เว็บไซต์กำลังปรับปรุง กลับมาเร็วๆ นี้',popOn:false,popT:'ประกาศ',popX:'',popImg:'',popV:1,wallOn:true,wallMod:false,pollOn:true,evOn:true,linkOn:true,searchOn:true,dcOn:true,dcId:'',polls:[],events:[],links:[{n:'Facebook',u:''},{n:'Discord',u:''}],spark:true,trail:false,para:true,prog:true,sfx:false,spot:true,aurora:false,konami:true,pick:true,badge:true,ldK:'bar',css:'',icon:'',emo:'convert',hg:false,nav:true,newsOn:true,galOn:true,rulesOn:true,applyOn:true,srvOn:true,cnt:true,srv:'',applyQ:'ทำไมถึงอยากเข้าร่วมกับเรา?',news:[{t:'ยินดีต้อนรับ',t_en:'Welcome',x_en:'Our new website is live',d:'2026-12-12',img:'',x:'เว็บไซต์ใหม่ของเราเปิดแล้ว'}],gallery:[],rules:[{t:'เคารพซึ่งกันและกัน',t_en:'Respect each other',x_en:'No rude or abusive behavior toward members or other players',x:'ห้ามหยาบคายหรือดูถูกสมาชิกและผู้เล่นอื่น'}],title:'WINTERFELL GODMYHXND',sub:'NEVERBROKE IN WINTERFELL',mid:'POWER BY GODMYHXND',ld:'WINTERFELL',ldS:'GODMYHXND NEVERBROKE',tick:'ยินดีต้อนรับ!',
+const DEF={ai:{on:false,name:'AI Assistant',greet:'',greet_en:'',persona:'',model:'auto',temp:0.6,maxTok:1024,perIp:20,dayCap:500,site:true,refreshH:6,chips:'สมัครเข้าร่วมยังไง?\nมีกฎอะไรบ้าง?\nกิจกรรมถัดไปคืออะไร?',chips_en:'How do I join?\nWhat are the rules?\nWhat is the next event?'},helpOn:true,fbOn:true,tourOn:true,faq:[{id:'f1',q:'เพลงไม่เล่นหรือไม่มีเสียง ต้องทำอย่างไร',q_en:'The music does not play or has no sound. What should I do?',a:'เบราว์เซอร์จะไม่เล่นเสียงเองจนกว่าคุณจะกดอะไรสักอย่างบนหน้าเว็บ ลองกดปุ่มเล่นที่เพลเยอร์ และตรวจว่าไม่ได้ปิดเสียงเครื่องหรือปิดเสียงในเพลเยอร์',a_en:'Browsers do not play sound until you interact with the page. Press play on the player and check that your device and the player are not muted.'},{id:'f2',q:'สมัครเข้าร่วมอย่างไร',q_en:'How do I apply to join?',a:'ไปที่เมนู “สมัครเข้าร่วม” กรอกข้อมูลให้ครบแล้วกดส่ง ทีมงานจะติดต่อกลับทาง Discord',a_en:'Open “Join us”, fill in the form and submit it. Our team will contact you on Discord.'},{id:'f3',q:'ใช้งานบนมือถือได้ไหม',q_en:'Can I use the site on my phone?',a:'ได้ เว็บปรับตามหน้าจอโดยอัตโนมัติ เลื่อนแถบเมนูไปทางซ้าย-ขวาได้ และย่อเพลเยอร์ให้เล็กได้',a_en:'Yes. The site adapts to your screen, the menu bar can be swiped sideways and the player can be minimised.'},{id:'f4',q:'โหวตซ้ำได้ไหม',q_en:'Can I vote more than once?',a:'โหวตได้ครั้งเดียวต่อโพล',a_en:'You can vote once per poll.'},{id:'f5',q:'พบปัญหาหรืออยากเสนอแนะ ติดต่อได้อย่างไร',q_en:'I found a problem or have a suggestion. How can I reach you?',a:'กดปุ่มข้อความที่มุมซ้ายล่างเพื่อส่งความคิดเห็น หรือเข้าหน้า “ลิงก์” เพื่อติดต่อทาง Discord/Facebook',a_en:'Press the message button at the bottom left to send feedback, or open “Links” to reach us on Discord/Facebook.'}],plOn:true,favicon:'',lang:'auto',langOn:true,title_en:'',sub_en:'',mid_en:'',tick_en:'',ld_en:'',ldS_en:'',foot_en:'',applyQ_en:'Why do you want to join us?',maintMsg_en:'The site is under maintenance. We will be back soon.',popT_en:'Announcement',popX_en:'',maint:false,maintMsg:'เว็บไซต์กำลังปรับปรุง กลับมาเร็วๆ นี้',popOn:false,popT:'ประกาศ',popX:'',popImg:'',popV:1,wallOn:true,wallMod:false,pollOn:true,evOn:true,linkOn:true,searchOn:true,dcOn:true,dcId:'',polls:[],events:[],links:[{n:'Facebook',u:''},{n:'Discord',u:''}],spark:true,trail:false,para:true,prog:true,sfx:false,spot:true,aurora:false,konami:true,pick:true,badge:true,ldK:'bar',css:'',icon:'',emo:'convert',hg:false,nav:true,newsOn:true,galOn:true,rulesOn:true,applyOn:true,srvOn:true,cnt:true,srv:'',applyQ:'ทำไมถึงอยากเข้าร่วมกับเรา?',news:[{t:'ยินดีต้อนรับ',t_en:'Welcome',x_en:'Our new website is live',d:'2026-12-12',img:'',x:'เว็บไซต์ใหม่ของเราเปิดแล้ว'}],gallery:[],rules:[{t:'เคารพซึ่งกันและกัน',t_en:'Respect each other',x_en:'No rude or abusive behavior toward members or other players',x:'ห้ามหยาบคายหรือดูถูกสมาชิกและผู้เล่นอื่น'}],title:'DARA MK',sub:'PLAYER IN DARA MK',mid:'GOD MODE BY DARA MK',ld:'DARA MK',ldS:'GOD MODE 2K27',tick:'ยินดีต้อนรับ!',
 bg:'',bgo:30,bgb:0,accent:'#4da3ff',ac2:'#a56bff',font:'Cinzel',rad:16,bl:10,bgc:'#000000',
 fxT:'snow',fxN:70,fxS:1,glow:true,glitch:true,tilt:true,typing:true,tickOn:true,stats:true,per:6,
-tracks:[{n:'Ariana Grande - bye',u:''}],fb:'https://www.facebook.com/profile.php?id=61571770321692',dc:'https://discord.gg/wu6EcBwJEF',
-foot:'DESIGNED BY AEGONX • POWERED BY KISSX<br>© 2026 ALL RIGHTS RESERVED.',
-cats:[{id:'founder',n:'FOUNDER WINTERFELL GODMYHXND',g:0},{id:'leader',n:'LEADER WINTERFELL GODMYHXND',g:0},{id:'member',n:'MEMBER WINTERFELL GODMYHXND',g:0},{id:'mgh',n:'MEMBER GODMYHXND',g:0},{id:'one',n:'ONESIXEIGHT',g:1},{id:'never',n:'NEVERBROKE',g:1}],
-mem:{founder:[{n:'FOUNDER 1',r:'FOUNDER',i:'',f:'',d:''}],leader:[{n:'LEADER 1',r:'LEADER',i:'',f:'',d:''}],member:[{n:'PHAYU WINTERFELL',r:'MEMBER',i:'',f:'',d:''},{n:'AXX WINTERFELL',r:'MEMBER',i:'',f:'',d:''},{n:'GUN WINTERFELL',r:'MEMBER',i:'',f:'',d:''}],mgh:[{n:'Highblue Godmyhxnd',r:'',i:'',f:'',d:''},{n:'Pizzx Godmyhxnd',r:'',i:'',f:'',d:''},{n:'Wesly Godmyhxnd',r:'',i:'',f:'',d:''}],one:[],never:[]}};
+tracks:[{n:'',u:'',c:''}],fb:'',dc:'',
+foot:'© 2027 DARA MK<br>ALL RIGHTS RESERVED.',
+cats:[{id:'founder',n:'FOUNDER DARA MK',g:0},{id:'leader',n:'LEADER DARA MK',g:0},{id:'member',n:'MEMBER DARA MK',g:0}],
+mem:{founder:[{n:'FOUNDER 1',r:'FOUNDER',i:'',f:'',d:''}],leader:[{n:'LEADER 1',r:'LEADER',i:'',f:'',d:''}],member:[{n:'MEMBER 01',r:'MEMBER',i:'',f:'',d:''},{n:'MEMBER 02',r:'MEMBER',i:'',f:'',d:''},{n:'MEMBER 03',r:'MEMBER',i:'',f:'',d:''}]}};
 let C=clone(DEF),S={idle:10},VIS=0,stT,tk=sessionStorage.getItem('wf_tk')||'',st,edit=false,page=1,tab='dash',tI=0,lastAct=0;
 function clone(o){return JSON.parse(JSON.stringify(o))}
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}').s||{})}catch(e){}
@@ -369,7 +371,7 @@ function restart(){if(kind==='au'){au.currentTime=0;au.play().then(()=>setP(true
 function onEnd(){const n=C.tracks.length;if(rep==='one'||n<2){restart();return}if(rep==='off'&&tI===n-1&&!shuf){setP(false);return}go(1)}
 $('#nx').onclick=()=>go(1);
 $('#pv').onclick=()=>{if(kind==='au'&&au.currentTime>3){au.currentTime=0;return}go(-1)};
-au.onended=onEnd;
+au.onended=onEnd;au.addEventListener('play',()=>{if(kind==='au')setP(true)});au.addEventListener('pause',()=>{if(kind==='au'&&!au.ended)setP(false)});
 $('#sbtn').onclick=()=>{shuf=!shuf;$('#sbtn').classList.toggle('off',!shuf);toast(shuf?'สุ่มเพลง: เปิด':'สุ่มเพลง: ปิด')};
 $('#rbtn').onclick=()=>{rep=rep==='all'?'one':rep==='one'?'off':'all';$('#rbtn').innerHTML=ic(rep==='one'?'repeat1':'repeat');$('#rbtn').classList.toggle('off',rep==='off');toast(rep==='all'?'วนทั้งเพลย์ลิสต์':rep==='one'?'วนเพลงเดียว':'เล่นจบแล้วหยุด')};
 const durNow=()=>{try{return kind==='au'?au.duration:(kind==='yt'&&ytp&&ytReady?ytp.getDuration():0)}catch(e){return 0}};
@@ -486,16 +488,52 @@ let actx;function blip(f,d){if(!C.sfx)return;try{actx=actx||new(window.AudioCont
 let lastH=null;addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.btn,.card,#nav a');if(t&&t!==lastH){lastH=t;blip(620,.05)}else if(!t)lastH=null});
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.btn,#nav a'))blip(880,.09)});
 const KK=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let ki=0;
-addEventListener('keydown',e=>{if(!C.konami)return;const k=e.key.length===1?e.key.toLowerCase():e.key;ki=k===KK[ki]?ki+1:(k===KK[0]?1:0);if(ki===KK.length){ki=0;for(let i=0;i<6;i++)setTimeout(()=>burst(Math.random()*innerWidth,innerHeight*.3,70,true),i*250);toast('✦ ปลดล็อกความลับ NEVERBROKE!')}});
+addEventListener('keydown',e=>{if(!C.konami)return;const k=e.key.length===1?e.key.toLowerCase():e.key;ki=k===KK[ki]?ki+1:(k===KK[0]?1:0);if(ki===KK.length){ki=0;for(let i=0;i<6;i++)setTimeout(()=>burst(Math.random()*innerWidth,innerHeight*.3,70,true),i*250);toast('✦ ปลดล็อกความลับ!')}});
 const AEXT={'audio/mpeg':'mp3','audio/mp3':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-wav':'wav','audio/webm':'webm'};
 const rb=b=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>ok(String(r.result).split(',')[1]||'');r.readAsDataURL(b)});
+/* ===== read embedded cover / title / artist from audio files (MP3 ID3v2.2-2.4, M4A) ===== */
+const rdAB=(f,a,b)=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=()=>no(r.error);r.onload=()=>ok(new Uint8Array(r.result));r.readAsArrayBuffer(f.slice(a,b))});
+const sync4=(u,i)=>((u[i]&127)<<21)|((u[i+1]&127)<<14)|((u[i+2]&127)<<7)|(u[i+3]&127);
+const be4=(u,i)=>(((u[i]<<24)|(u[i+1]<<16)|(u[i+2]<<8)|u[i+3])>>>0);
+function unsync(u){const o=[];for(let i=0;i<u.length;i++){o.push(u[i]);if(u[i]===0xFF&&u[i+1]===0)i++}return Uint8Array.from(o)}
+function decText(u,e){try{if(e===1||e===2){let enc='utf-16le',s=0;if(u[0]===0xFE&&u[1]===0xFF){enc='utf-16be';s=2}else if(u[0]===0xFF&&u[1]===0xFE)s=2;else if(e===2)enc='utf-16be';return new TextDecoder(enc).decode(u.subarray(s)).replace(/\0+$/,'').trim()}return new TextDecoder(e===3?'utf-8':'windows-1252').decode(u).replace(/\0+$/,'').trim()}catch(x){return ''}}
+async function id3Tags(f){const h=await rdAB(f,0,10);if(String.fromCharCode(h[0],h[1],h[2])!=='ID3')return null;const ver=h[3],fl=h[5],size=sync4(h,6);if(!size||size>12*1048576)return null;
+ let u=await rdAB(f,10,10+size);if((fl&0x80)&&ver<4)u=unsync(u);let p=0;if((fl&0x40)&&u.length>6)p=ver===4?sync4(u,0):be4(u,0)+4;
+ const out={title:'',artist:'',pic:null},hl=ver===2?6:10;let best=0;
+ while(p+hl<=u.length){let id,sz;if(ver===2){id=String.fromCharCode(u[p],u[p+1],u[p+2]);sz=(u[p+3]<<16)|(u[p+4]<<8)|u[p+5]}else{id=String.fromCharCode(u[p],u[p+1],u[p+2],u[p+3]);sz=ver===4?sync4(u,p+4):be4(u,p+4)}
+  if(!/^[A-Z0-9]{3,4}$/.test(id)||sz<=0||p+hl+sz>u.length)break;let d=u.subarray(p+hl,p+hl+sz);
+  if(ver===4){const ff=u[p+9];if(ff&2)d=unsync(d);if(ff&1)d=d.subarray(4)}
+  if(id==='TIT2'||id==='TT2')out.title=decText(d.subarray(1),d[0]);
+  else if(id==='TPE1'||id==='TP1')out.artist=decText(d.subarray(1),d[0]);
+  else if(id==='APIC'||id==='PIC'){const e=d[0];let q=1,mime='';
+   if(id==='PIC'){mime=String.fromCharCode(d[1],d[2],d[3]).toLowerCase()==='png'?'image/png':'image/jpeg';q=4}else{let z=q;while(z<d.length&&d[z]!==0)z++;mime=String.fromCharCode(...d.subarray(q,z)).toLowerCase();q=z+1}
+   const typ=d[q];q++;if(e===1||e===2){while(q+1<d.length&&!(d[q]===0&&d[q+1]===0))q+=2;q+=2}else{while(q<d.length&&d[q]!==0)q++;q++}
+   const img=d.subarray(q);if(img.length>100){const m=/^image\/(png|jpe?g|webp|gif)$/.test(mime)?mime.replace('image/jpg','image/jpeg'):(img[0]===0x89?'image/png':'image/jpeg'),sc=typ===3?2:1;if(sc>best){best=sc;out.pic=new Blob([img],{type:m})}}}
+  p+=hl+sz}
+ return out}
+async function mp4Tags(f){let off=0;const size=f.size;while(off+8<=size){const h=await rdAB(f,off,Math.min(size,off+16));let sz=be4(h,0);const t=String.fromCharCode(h[4],h[5],h[6],h[7]);let hd=8;if(sz===1){sz=be4(h,8)*4294967296+be4(h,12);hd=16}else if(sz===0)sz=size-off;if(sz<8)break;
+  if(t==='moov'){if(sz>16*1048576)return null;return mp4Moov(await rdAB(f,off+hd,off+sz))}off+=sz}return null}
+function mp4Moov(u){const out={title:'',artist:'',pic:null};
+ const walk=(a,b)=>{let p=a;while(p+8<=b){const sz=be4(u,p),t=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);if(sz<8||p+sz>b)break;let c=p+8;if(t==='meta')c+=4;
+  if(t==='udta'||t==='meta'||t==='ilst')walk(c,p+sz);
+  else if(t==='\xA9nam'||t==='\xA9ART'||t==='covr'){if(c+16<=p+sz&&String.fromCharCode(u[c+4],u[c+5],u[c+6],u[c+7])==='data'){const fl=be4(u,c+8)&0xFFFFFF,pl=u.subarray(c+16,c+be4(u,c));
+   if(t==='covr'){if(pl.length>100)out.pic=new Blob([pl],{type:fl===14?'image/png':'image/jpeg'})}else if(t==='\xA9nam')out.title=new TextDecoder().decode(pl).trim();else out.artist=new TextDecoder().decode(pl).trim()}}
+  p+=sz}};
+ let p=0;while(p+8<=u.length){const sz=be4(u,p),t=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);if(sz<8||p+sz>u.length)break;if(t==='udta')walk(p+8,p+sz);p+=sz}return out}
+async function readTags(f){try{const n=String(f.name).toLowerCase();if(/\.(m4a|mp4)$/.test(n)||/mp4|m4a/.test(f.type))return await mp4Tags(f);return await id3Tags(f)}catch(e){return null}}
 async function upAudio(f,i){const MAX=20*1048576,CH=3*1048576;let ext=AEXT[f.type]||(f.name.match(/\.(mp3|m4a|aac|ogg|wav|webm)$/i)||[])[1];ext=ext&&ext.toLowerCase();
  if(!ext){toast('ไม่ใช่ไฟล์เสียงที่รองรับ (mp3 m4a aac ogg wav webm)');return}
  if(f.size>MAX){toast('ไฟล์ใหญ่เกิน 20 MB ลองลดบิตเรต หรือวางไฟล์ในโฟลเดอร์ music บน GitHub แล้วใส่ลิงก์ /music/ชื่อไฟล์.mp3');return}
+ const tags=await readTags(f);
  const post=async(a,b)=>{const r=await fetch('/api/audio?a='+a,{method:'POST',headers:AH(),body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw new Error(j.error||'ลองใหม่');return j};
  try{toast('กำลังเตรียมอัปโหลด...');const{name}=await post('init',{size:f.size,ext}),n=Math.ceil(f.size/CH);
   for(let k=0;k<n;k++){toast('กำลังอัปโหลดเพลง '+(k+1)+'/'+n+' ...');await post('chunk',{name,n:k,data:await rb(f.slice(k*CH,(k+1)*CH))})}
-  const j=await post('done',{name}),tr=C.tracks[i];tr.u=j.url;if(!tr.n||tr.n==='เพลงใหม่')tr.n=f.name.replace(/\.[^.]+$/,'');save();if(i===tI)loadT(false);panel();toast('อัปโหลดเพลงสำเร็จ ✓ กด “ทดลอง” เพื่อฟัง')}
+  const j=await post('done',{name}),tr=C.tracks[i];tr.u=j.url;
+  if(!tr.n||tr.n==='เพลงใหม่'||tr.nauto){tr.n=(tags&&tags.title?(tags.artist?tags.artist+' - ':'')+tags.title:f.name.replace(/\.[^.]+$/,'')).slice(0,120);tr.nauto=1}
+  const hasPic=!!(tags&&tags.pic),canSet=!tr.c||tr.cauto;if(!hasPic&&tr.cauto){tr.c='';delete tr.cauto}
+  save();if(i===tI)loadT(false);panel();
+  if(hasPic&&canSet){toast('อัปโหลดเพลงสำเร็จ ✓ พบรูปปกในไฟล์ กำลังอัปโหลดรูป...');upImg(tags.pic,700,url=>{tr.c=url;tr.cauto=1;save();setCover();panel()})}
+  else toast(hasPic?'อัปโหลดเพลงสำเร็จ ✓ (ใช้รูปปกที่คุณตั้งไว้เดิม)':'อัปโหลดเพลงสำเร็จ ✓ ไม่พบรูปปกในไฟล์ ใส่รูปปกเองได้ในช่อง “รูปปกเพลง”')}
  catch(x){toast('อัปโหลดไม่สำเร็จ: '+(x.message||'ลองใหม่'))}}
 let APPS=[];
 async function loadDash(){const el=$('#dh');if(!el)return;try{const r=await fetch('/api/stats',{headers:AH()});if(r.status===401){closeEd();return}const j=await r.json();el.innerHTML=`<div class="tl">${[['ผู้เข้าชม',j.visits],['สมาชิก',Object.values(C.mem).reduce((a,l)=>a+l.length,0)],['ใบสมัครใหม่',j.appsNew],['ใบสมัครทั้งหมด',j.appsTotal],['กระทู้รออนุมัติ',j.wallPending],['โหวตทั้งหมด',j.pollVotes],['ฟีดแบ็กใหม่',j.fbNew],['คะแนนเฉลี่ย',j.fbAvg?j.fbAvg+' / 5':'-']].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>`}catch(e){el.textContent='โหลดไม่ได้'}}
@@ -519,7 +557,7 @@ const EN=[
 ['โหวตสำเร็จ ✓','Vote counted ✓'],['โหวตไม่สำเร็จ','Vote failed'],['โหวตไม่สำเร็จ (ใช้ได้เมื่ออัปบน Netlify เท่านั้น)','Vote failed'],
 ['เริ่มแล้ว!','Started!'],['เข้าร่วม Discord','Join Discord'],['ปิด','Close'],
 ['ไม่มีเพลง','No track'],['เพลย์ลิสต์','Playlist'],['ยังไม่ได้ใส่ลิงก์เพลง (แอดมิน → แท็บเพลง)','No music link set yet'],['เล่นเพลงไม่ได้ ตรวจว่าลิงก์เป็นไฟล์เสียงโดยตรง (.mp3 .m4a .ogg)','Cannot play this track'],['เล่นเพลงไม่ได้','Cannot play this track'],['ไฟล์เสียงโหลดไม่ได้ ตรวจลิงก์อีกครั้ง','The audio file failed to load'],['กำลังโหลดตัวเล่น YouTube...','Loading YouTube player...'],['กดปุ่มเล่นในกล่องเพลเยอร์ที่ลอยอยู่ด้านบน','Press play in the floating player'],['Spotify: กดปุ่มเล่นในกล่องเพลเยอร์ที่ลอยอยู่','Spotify: press play in the floating player'],['โหลดตัวเล่น YouTube ไม่ได้ (เน็ตหรือเบราว์เซอร์บล็อก)','Could not load the YouTube player'],['ลิงก์เพลงไม่ถูกต้อง ต้องขึ้นต้นด้วย https://','Invalid music link'],
-['✦ ปลดล็อกความลับ NEVERBROKE!','✦ Secret unlocked: NEVERBROKE!'],
+['✦ ปลดล็อกความลับ!','✦ Secret unlocked!'],
 ['ข้อมูลไม่ถูกต้อง','Invalid data'],['ส่งบ่อยเกินไป ลองใหม่ภายหลัง','Too many attempts, please try again later'],['กรอกข้อมูลให้ครบ','Please fill in all fields'],['ปิดรับข้อความอยู่','Messages are currently closed'],['ข้อมูลโหวตไม่ถูกต้อง','Invalid vote'],['คุณโหวตไปแล้ว','You have already voted'],['กรอกข้อความอย่างน้อย 5 ตัวอักษร','Please write at least 5 characters'],['คุณให้คะแนนข้อนี้ไปแล้ว','You have already rated this answer'],['วิธีใช้','Help'],
 ['ยินดีต้อนรับ','Welcome'],['เว็บไซต์ใหม่ของเราเปิดแล้ว','Our new website is live'],['เคารพซึ่งกันและกัน','Respect each other'],['ห้ามหยาบคายหรือดูถูกสมาชิกและผู้เล่นอื่น','No rude or abusive behavior toward members or other players'],['ประกาศ','Announcement'],['เว็บไซต์กำลังปรับปรุง กลับมาเร็วๆ นี้','The site is under maintenance. We will be back soon.'],['ยินดีต้อนรับ!','Welcome!'],
 [/^รวม (\d+) โหวต( • คุณโหวตแล้ว)?$/,(m,a,b)=>'Total '+a+' votes'+(b?' • You voted':'')],
@@ -685,18 +723,18 @@ pn.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.k){C[d.k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;if(['fxT','fxN'].includes(d.k))mk();if(t.type==='range')t.previousElementSibling.querySelector('b').textContent=t.value}
  else if(d.s){S[d.s]=t.type==='checkbox'?t.checked:+t.value;if(d.s==='hg')document.body.classList.toggle('hg',S.hg)}
  else if(d.ai!=null){C.ai=Object.assign({},C.ai||{});C.ai[d.ai]=t.type==='checkbox'?t.checked:(t.type==='range'||t.type==='number')?+t.value:t.value;if(t.type==='range'){const b=t.previousElementSibling&&t.previousElementSibling.querySelector('b');if(b)b.textContent=t.value}}
- else if(d.t!=null)C.tracks[d.t][d.f]=t.value;
+ else if(d.t!=null){C.tracks[d.t][d.f]=t.value;if(d.f==='c')delete C.tracks[d.t].cauto;if(d.f==='n')delete C.tracks[d.t].nauto}
  else if(d.a!=null)C[d.a][d.i][d.f]=t.value;
  else if(d.c!=null)C.cats[d.c][d.f]=d.f==='g'?+t.value:t.value;
  else if(d.m!=null)C.mem[location.hash.slice(5)][d.m][d.f]=t.value;
  save();if(d.t==null)render();else setCover()});
 pn.addEventListener('change',async e=>{const t=e.target,d=t.dataset,u=d.up;if(t.id==='fbf'){renderFb();return}
- if(u&&t.files[0])upImg(t.files[0],u==='bg'?1600:u==='favicon'?256:800,url=>{const q=u.split(':');if(u==='bg')C.bg=url;else if(u==='favicon')C.favicon=url;else if(q[0]==='m')C.mem[location.hash.slice(5)][+q[1]].i=url;else C[q[0]][+q[1]][q[2]]=url;save();render();panel()},u==='favicon');
+ if(u&&t.files[0])upImg(t.files[0],u==='bg'?1600:u==='favicon'?256:800,url=>{const q=u.split(':');if(u==='bg')C.bg=url;else if(u==='favicon')C.favicon=url;else if(q[0]==='m')C.mem[location.hash.slice(5)][+q[1]].i=url;else{C[q[0]][+q[1]][q[2]]=url;if(q[0]==='tracks')delete C.tracks[+q[1]].cauto}save();render();panel()},u==='favicon');
  if(d.k==='fxT'||d.k==='font')panel();
  if(d.aup!=null&&t.files[0]){upAudio(t.files[0],+d.aup);return}
  if(d.t!=null&&d.f==='u'&&t.value.trim()){const v=t.value.trim(),r=mu(v);if(!r.k){toast('ลิงก์ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://');return}
   if(r.k==='au'){toast('ลิงก์ไฟล์เสียงตรง กดปุ่ม “ทดลอง” เพื่อเช็กว่าเล่นได้');return}
-  try{const x=await fetch('/api/meta?u='+encodeURIComponent(v),{headers:{Authorization:'Bearer '+tk}}),j=await x.json();if(!x.ok)throw 0;const nm=t.previousElementSibling,tr=C.tracks[d.t];if(!tr.n||tr.n==='เพลงใหม่'){tr.n=j.title;nm.value=j.title;save();if(+d.t===tI)$('#trk').textContent=j.title}if(!tr.c&&j.thumb)tr.c=j.thumb;save();setCover();panel();toast('ดึงชื่อเพลงสำเร็จ: '+j.title)}catch(x){toast('ลิงก์ใช้ได้ แต่ดึงชื่ออัตโนมัติไม่ได้ พิมพ์ชื่อเองได้เลย')}}});
+  try{const x=await fetch('/api/meta?u='+encodeURIComponent(v),{headers:{Authorization:'Bearer '+tk}}),j=await x.json();if(!x.ok)throw 0;const nm=t.previousElementSibling,tr=C.tracks[d.t];if(!tr.n||tr.n==='เพลงใหม่'){tr.n=j.title;nm.value=j.title;save();if(+d.t===tI)$('#trk').textContent=j.title}if(!tr.c&&j.thumb){tr.c=j.thumb;tr.cauto=1}save();setCover();panel();toast('ดึงชื่อเพลงสำเร็จ: '+j.title)}catch(x){toast('ลิงก์ใช้ได้ แต่ดึงชื่ออัตโนมัติไม่ได้ พิมพ์ชื่อเองได้เลย')}}});
 pn.addEventListener('click',async e=>{const t=e.target,d=t.dataset,cur=location.hash.slice(5);
  if(d.tab){tab=d.tab;panel()}
  if(d.tipx){lsSet('wf_tip_'+d.tipx,'1');panel()}
