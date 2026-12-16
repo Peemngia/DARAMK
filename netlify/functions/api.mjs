@@ -146,13 +146,13 @@ const gText = (j) => ((j && j.candidates && j.candidates[0] && j.candidates[0].c
 async function aiRun(store, key, a, sys, msgs) {
   const t0 = Date.now(), left = () => 8500 - (Date.now() - t0); // Netlify sync functions time out at ~10s
   const cands = await aiCandidates(store, key, a);
-  let err = "busy", saw429 = false;
+  let err = "busy", saw429 = false, lastSt = 0, lastMsg = "";
   for (const id of cands) {
     if (left() < 1500) break;
     let max = Math.min(8192, Math.max(128, +a.maxTok || 1024));
     const mk = () => ({ systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map((x) => ({ role: x.role, parts: [{ text: x.text }] })), generationConfig: { temperature: Math.min(2, Math.max(0, +a.temp || 0.6)), maxOutputTokens: max } });
     let r;
-    try { r = await gCall(id, key, mk(), Math.min(left(), 6500)); } catch { continue; }
+    try { r = await gCall(id, key, mk(), Math.min(left(), 6500)); } catch (e) { lastMsg = String((e && e.message) || e); continue; }
     if (r.status === 200) {
       let t = gText(r.j);
       const fr = r.j.candidates && r.j.candidates[0] && r.j.candidates[0].finishReason;
@@ -162,10 +162,11 @@ async function aiRun(store, key, a, sys, msgs) {
       continue;
     }
     const msg = String((r.j && r.j.error && r.j.error.message) || "");
-    if (r.status === 401 || r.status === 403 || (r.status === 400 && /api key|API_KEY/i.test(msg))) return { error: "badkey" };
+    lastSt = r.status; lastMsg = msg;
+    if (r.status === 401 || r.status === 403 || (r.status === 400 && /api key|API_KEY/i.test(msg))) return { error: "badkey", status: r.status, msg };
     if (r.status === 429) saw429 = true;
   }
-  return { error: saw429 ? "quota" : err };
+  return { error: saw429 ? "quota" : err, status: lastSt, msg: lastMsg };
 }
 function buildSys(cfg, a, lang) {
   const T = (o, k) => (lang === "en" && o && o[k + "_en"]) || (o && o[k]) || "";
@@ -197,6 +198,40 @@ function buildSys(cfg, a, lang) {
   return L.join("\n").slice(0, 9000);
 }
 const maskKey = (k) => (k ? "…" + k.slice(-4) : "");
+// ทำความสะอาดคีย์ที่วางมา: ตัดเครื่องหมายคำพูด ช่องว่าง ขึ้นบรรทัดใหม่ ข้อความ "key=" หรือลิงก์ที่มี ?key=
+function cleanKey(raw) {
+  let k = String(raw || "");
+  const m = /[?&]key=([^&\s"']+)/.exec(k);
+  if (m) k = m[1];
+  return k.replace(/^\s*(?:api[_ -]?key|key)\s*[:=]\s*/i, "").replace(/[\s"'`\u200B-\u200D\uFEFF]/g, "");
+}
+const KEY_FORMAT = /^[A-Za-z0-9._~+\/=-]{16,400}$/;
+// แปลข้อผิดพลาดของ Google เป็นภาษาที่เข้าใจง่าย
+function explainGoogle(status, msg) {
+  const m = String(msg || "");
+  if (/API key not valid|API_KEY_INVALID|API key expired|invalid api key/i.test(m) || status === 401) return "Google บอกว่าคีย์ไม่ถูกต้อง: ตรวจว่าคัดลอกครบทั้งเส้น หรือสร้างคีย์ใหม่ที่ aistudio.google.com/apikey";
+  if (/SERVICE_DISABLED|has not been used|is disabled|accessNotConfigured/i.test(m)) return "คีย์ถูกต้อง แต่โปรเจกต์ของคีย์ยังไม่ได้เปิดใช้ Generative Language API: เปิดใน Google Cloud Console หรือสร้างคีย์ใหม่จาก AI Studio (เปิดให้อัตโนมัติ)";
+  if (/referer|referrer|IP address|API_KEY_HTTP_REFERRER_BLOCKED|API_KEY_IP_ADDRESS_BLOCKED|API_KEY_ANDROID|API_KEY_IOS|blocked/i.test(m)) return "คีย์นี้ถูกจำกัดการใช้งาน (เฉพาะเว็บไซต์/IP/แอป) จึงเรียกจากเซิร์ฟเวอร์ไม่ได้: ใน Google Cloud Console ตั้ง Application restrictions เป็น None หรือสร้างคีย์ใหม่จาก AI Studio";
+  if (/location is not supported|FAILED_PRECONDITION/i.test(m)) return "Google ไม่รองรับภูมิภาคของเซิร์ฟเวอร์ที่เรียกอยู่ตอนนี้";
+  if (status === 429 || /quota|RESOURCE_EXHAUSTED/i.test(m)) return "คีย์ใช้ได้ แต่โควตาตอนนี้เต็ม ลองใหม่ภายหลัง";
+  if (status === 403) return "Google ปฏิเสธสิทธิ์การใช้คีย์นี้ (403)";
+  if (!status) return "เซิร์ฟเวอร์เชื่อมต่อ Google ไม่ได้ (หมดเวลา/เครือข่าย) ลองใหม่อีกครั้ง";
+  return "Google ตอบกลับผิดปกติ (HTTP " + status + ")";
+}
+const isBadKey = (status, msg) => /API key not valid|API_KEY_INVALID|API key expired|invalid api key/i.test(String(msg || "")) || status === 401;
+// ลองยิงคำขอเล็กๆ ไปที่ generateContent โดยตรง (ใช้เมื่อดึงรายชื่อโมเดลไม่ได้ แต่คีย์อาจใช้งานได้)
+async function probeKey(key) {
+  let last = { status: 0, msg: "" };
+  for (const id of ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-flash"]) {
+    try {
+      const r = await gCall(id, key, { contents: [{ role: "user", parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 8 } }, 6000);
+      if (r.status === 200 || r.status === 429) return { ok: true, status: r.status };
+      last = { status: r.status, msg: String((r.j && r.j.error && r.j.error.message) || "") };
+      if (isBadKey(r.status, last.msg)) break;
+    } catch (e) { last = { status: 0, msg: String((e && e.message) || e) }; }
+  }
+  return { ok: false, ...last };
+}
 
 // ===== เปลี่ยนชื่อแบรนด์เดิม (WINTERFELL GODMYHXND) -> DARA MK ในข้อมูลที่บันทึกไว้ (ทำครั้งเดียวและสำรองของเดิมไว้) =====
 const OLD_BRAND = [["WINTERFELL GODMYHXND", "DARA MK"], ["NEVERBROKE IN WINTERFELL", "PLAYER IN DARA MK"], ["GODMYHXND NEVERBROKE", "GOD MODE 2K27"], ["POWER BY GODMYHXND", "GOD MODE BY DARA MK"], ["WINTERFELL", "DARA MK"], ["GODMYHXND", "DARA MK"]];
@@ -448,21 +483,33 @@ export default async (req) => {
     };
     if (pathname === "/api/ai/status" && m === "GET") return J(await status());
     if (pathname === "/api/ai/key" && m === "POST") {
-      const { key = "" } = (await req.json().catch(() => ({}))) || {};
-      const k = String(key).trim();
-      if (!k) { await store.delete("ai-key"); return J({ ok: true, ...(await status()) }); }
-      if (!/^[\w-]{20,100}$/.test(k)) return J({ error: "รูปแบบคีย์ไม่ถูกต้อง" }, 400);
-      try {
-        const items = await gList(k);
-        await store.setJSON("ai-key", { k, t: Date.now() });
-        await store.setJSON("ai-models", { t: Date.now(), k: keyFp(k), items, auto: rankModels(items) });
-      } catch (e) { return J({ error: "คีย์ใช้ไม่ได้: " + String(e.message || e).slice(0, 160) }, 400); }
-      return J({ ok: true, ...(await status()) });
+      const body = (await req.json().catch(() => ({}))) || {};
+      const k = cleanKey(body.key);
+      if (!String(body.key || "").trim()) { await store.delete("ai-key"); return J({ ok: true, ...(await status()) }); }
+      if (!KEY_FORMAT.test(k)) return J({ error: "รูปแบบคีย์ไม่ถูกต้อง: ต้องยาวอย่างน้อย 16 ตัว และมีเฉพาะตัวอักษร ตัวเลข และเครื่องหมาย . _ ~ + / = - (ลองคัดลอกคีย์ใหม่จาก aistudio.google.com/apikey)" }, 400);
+      let items = null, warn = "";
+      if (!body.force) {
+        let le = null;
+        try { items = await gList(k); } catch (e) { le = e; }
+        if (le) {
+          const st = le.status || 0, msg = String(le.message || "");
+          if (isBadKey(st, msg)) return J({ error: explainGoogle(st, msg), detail: msg.slice(0, 220), status: st, canForce: false }, 400);
+          if (st === 429) warn = "คีย์ใช้ได้ แต่โควตาเต็มชั่วคราว จึงยังโหลดรายการโมเดลไม่ได้ ระบบจะลองใหม่เองภายหลัง";
+          else {
+            const pr = await probeKey(k);
+            if (!pr.ok) return J({ error: explainGoogle(pr.status || st, pr.msg || msg), detail: String(pr.msg || msg).slice(0, 220), status: pr.status || st, canForce: true }, 400);
+            warn = "ดึงรายการโมเดลไม่ได้ (" + explainGoogle(st, msg) + ") แต่คีย์เรียก Gemini ได้ ระบบจะใช้โมเดลสำรองมาตรฐานให้";
+          }
+        }
+      } else warn = "บันทึกโดยไม่ตรวจสอบกับ Google กด “ทดสอบการเชื่อมต่อ” เพื่อดูว่าใช้งานได้หรือไม่";
+      await store.setJSON("ai-key", { k, t: Date.now() });
+      if (items) await store.setJSON("ai-models", { t: Date.now(), k: keyFp(k), items, auto: rankModels(items) }); else await store.delete("ai-models");
+      return J({ ok: true, warn, ...(await status()) });
     }
     if (pathname === "/api/ai/refresh" && m === "POST") {
       const { key } = await aiKey(store);
       if (!key) return J({ error: "ยังไม่ได้ตั้งคีย์" }, 400);
-      try { await getModels(store, key, a.refreshH, true); } catch (e) { return J({ error: "โหลดโมเดลไม่ได้: " + String(e.message || e).slice(0, 160) }, 502); }
+      try { await getModels(store, key, a.refreshH, true); } catch (e) { return J({ error: explainGoogle(e.status || 0, e.message), detail: String(e.message || e).slice(0, 220), status: e.status || 0 }, 502); }
       return J({ ok: true, ...(await status()) });
     }
     if (pathname === "/api/ai/test" && m === "POST") {
@@ -470,7 +517,7 @@ export default async (req) => {
       if (!key) return J({ error: "ยังไม่ได้ตั้งคีย์" }, 400);
       const t0 = Date.now();
       const out = await aiRun(store, key, { ...a, maxTok: 64 }, "You are a connection test. Reply with exactly: OK", [{ role: "user", text: "ping" }]);
-      return out.error ? J({ ok: false, error: out.error }, 200) : J({ ok: true, model: out.model, ms: Date.now() - t0, reply: out.reply.slice(0, 60) });
+      return out.error ? J({ ok: false, error: out.error, status: out.status || 0, detail: String(out.msg || "").slice(0, 220), explain: explainGoogle(out.status || 0, out.msg) }, 200) : J({ ok: true, model: out.model, ms: Date.now() - t0, reply: out.reply.slice(0, 60) });
     }
     return J({ error: "not found" }, 404);
   }
